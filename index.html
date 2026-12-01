@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Tank Trouble Cartoon - Chiến Trường Xe Tank</title>
+  <title>Tank Trouble & BangBang - Chiến Trường Xe Tank</title>
   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,11 +11,11 @@
 </head>
 <body>
   <div class="game-wrapper">
-    <!-- Compact Landscape Top HUD -->
+    <!-- Compact Responsive Top HUD -->
     <header class="game-hud">
       <div class="hud-left">
-        <div class="logo">🚜 TANK <span>CARTOON</span></div>
-        <div class="game-mode-badge" id="hudGameMode">SINH TỒN</div>
+        <div class="logo">🚜 TANK <span>PRO</span></div>
+        <div class="game-mode-badge" id="hudGameMode">THƯỜNG</div>
         <div class="map-theme-badge" id="hudMapName">⚙️ Tấm Sắt</div>
       </div>
 
@@ -36,34 +36,36 @@
         </div>
         <div class="flag-status-card" id="flagStatusBox" style="display:none;">
           <span class="flag-icon">🚩</span>
-          <span id="flagStatusText">Cờ: Căn cứ địch</span>
+          <span id="flagStatusText">Cờ: Địch</span>
         </div>
       </div>
 
       <div class="hud-right">
-        <button id="btnSettings" class="btn-icon" title="Chọn Map & Cài đặt">⚙️ Map</button>
-        <button id="btnRestartQuick" class="btn-primary-sm" title="Chơi lại">🔄 Mới</button>
+        <button id="btnPause" class="btn-icon btn-pause" title="Tạm dừng">⏸</button>
+        <button id="btnSettings" class="btn-icon" title="Chế độ & Map">⚙️</button>
+        <button id="btnRestartQuick" class="btn-primary-sm" title="Chơi lại">🔄</button>
       </div>
     </header>
 
-    <!-- Main Widescreen Landscape Game Board -->
+    <!-- Main Responsive Game Board -->
     <main class="canvas-container" id="canvasContainer">
       <canvas id="gameCanvas" width="960" height="540"></canvas>
 
-      <!-- Android Landscape Dual Touch Controls Overlay -->
+      <!-- Touch Controls Overlay -->
       <div class="touch-controls-layer" id="touchControlsLayer">
-        <!-- Vùng Joystick ảo bên trái -->
+        <!-- Joystick bên trái -->
         <div class="joystick-zone" id="joystickZone">
           <div class="joystick-base" id="joystickBase">
             <div class="joystick-stick" id="joystickStick"></div>
           </div>
         </div>
 
-        <!-- Cụm Nút Chiến Đấu bên phải -->
+        <!-- Cụm nút hành động bên phải -->
         <div class="action-zone" id="actionZone">
-          <button class="touch-btn dash-btn" id="touchDashBtn" title="Tăng tốc né đạn">
-            <span>⚡</span>
-            <small>LƯỚT</small>
+          <button class="touch-btn secondary-action-btn" id="touchSecondaryBtn" title="Kỹ năng / Lướt">
+            <span id="secondaryBtnIcon">⚡</span>
+            <small id="secondaryBtnLabel">LƯỚT</small>
+            <div class="cd-overlay" id="secondaryCdOverlay"></div>
           </button>
           <button class="touch-btn fire-main-btn" id="touchFireBtn">
             <div class="fire-inner">
@@ -75,80 +77,122 @@
       </div>
     </main>
 
-    <!-- Desktop Controls Guide (Hidden on landscape mobile to maximize screen) -->
+    <!-- Desktop Controls Guide -->
     <footer class="game-footer">
-      <span>⌨️ <b>W,A,S,D / Mũi tên</b>: Lái xe | <b>SPACE / J</b>: Bắn | <b>SHIFT / K</b>: Lướt nhanh | <b>R</b>: Chơi lại | 📱 Hỗ trợ xoay ngang Android</span>
+      <span>⌨️ <b>W,A,S,D / Mũi tên</b>: Lái | <b>SPACE / J</b>: Bắn | <b>SHIFT / K</b>: Skill / Lướt | <b>P</b>: Dừng | <b>R</b>: Chơi lại</span>
     </footer>
   </div>
 
-  <!-- Settings / Match Setup Modal -->
-  <div class="modal-overlay" id="settingsModal">
+  <!-- Start / Mode & Setup Modal (Mở sẵn lúc mới vào game) -->
+  <div class="modal-overlay active" id="settingsModal">
     <div class="modal-content">
       <div class="modal-header">
-        <h2>🗺️ THIẾT LẬP CHIẾN TRƯỜNG</h2>
-        <button class="close-modal-btn" id="btnCloseSettings">&times;</button>
+        <h2>🎮 CHỌN CHẾ ĐỘ & THIẾT LẬP TRẬN ĐẤU</h2>
+        <button class="close-modal-btn" id="btnCloseSettings" title="Đóng">&times;</button>
       </div>
-      <div class="modal-body landscape-modal-grid">
-        <div class="modal-col">
-          <!-- Chọn Bản Đồ (4 Địa hình hoạt hình) -->
-          <div class="setting-group">
-            <label class="setting-label">🌍 Chọn Địa Hình Bản Đồ (4 Loại):</label>
-            <div class="map-grid" id="mapSelectorGrid">
-              <!-- Render maps via JS -->
-            </div>
-          </div>
-
-          <!-- Chế độ chơi -->
-          <div class="setting-group">
-            <label class="setting-label">🎯 Chế độ chơi:</label>
-            <div class="radio-grid">
-              <label class="radio-card active">
-                <input type="radio" name="gameMode" value="deathmatch" checked>
-                <div class="card-title">⚔️ Sinh tồn tiêu diệt</div>
-                <div class="card-desc">Bắn hạ hết đội tank địch</div>
-              </label>
-              <label class="radio-card">
-                <input type="radio" name="gameMode" value="capture_flag">
-                <div class="card-title">🚩 Cướp cờ (CTF)</div>
-                <div class="card-desc">Đoạt cờ địch đem về căn cứ</div>
-              </label>
-            </div>
+      <div class="modal-body">
+        <!-- Lựa chọn Chế độ lớn: Thường vs BangBang -->
+        <div class="setting-group">
+          <label class="setting-label">🔥 Chọn Phiên Bản Chơi:</label>
+          <div class="radio-grid">
+            <label class="radio-card style-card active" data-style="normal">
+              <input type="radio" name="gameStyle" value="normal" checked>
+              <div class="card-title">🚜 Chế độ Thường</div>
+              <div class="card-desc">Xe tăng hoạt hình cổ điển, 4 địa hình & lướt né đạn</div>
+            </label>
+            <label class="radio-card style-card" data-style="bangbang">
+              <input type="radio" name="gameStyle" value="bangbang">
+              <div class="card-title">⚡ Chế độ BangBang</div>
+              <div class="card-desc">Bộ sưu tập Tank BangBang (Gundam, Naruto, IronMan...) + Chiêu thức!</div>
+            </label>
           </div>
         </div>
 
-        <div class="modal-col">
-          <!-- Số lượng Xe Tank Địch -->
+        <!-- Khu vực chọn Tank BangBang (Hiện khi chọn chế độ BangBang) -->
+        <div id="bangbangSetupSection" class="bangbang-section" style="display:none;">
           <div class="setting-group">
-            <label class="setting-label">🤖 Số lượng Xe Tank Địch:</label>
-            <div class="slider-row">
-              <input type="range" id="enemyCountSlider" min="1" max="6" value="3" step="1">
-              <span class="slider-val-badge" id="sliderValDisplay">3 chiếc</span>
+            <label class="setting-label">🛡️ Chọn Mẫu Tank cho BẠN:</label>
+            <div class="tank-roster-grid" id="playerTankGrid"></div>
+          </div>
+          <div class="setting-group">
+            <label class="setting-label">🤖 Chọn Mẫu Tank cho ĐỘI ĐỊCH (Bot):</label>
+            <div class="tank-roster-grid" id="enemyTankGrid"></div>
+          </div>
+        </div>
+
+        <div class="landscape-modal-grid">
+          <div class="modal-col">
+            <!-- Chọn Bản Đồ (4 Địa hình) -->
+            <div class="setting-group">
+              <label class="setting-label">🌍 Chọn Bản Đồ (4 Địa hình):</label>
+              <div class="map-grid" id="mapSelectorGrid"></div>
             </div>
-            <div class="slider-hint">Đa dạng chủng loại: Tank Nhanh, Tank Giáp Nặng 2 HP, Tank Bắn Tỉa!</div>
+
+            <!-- Luật thắng -->
+            <div class="setting-group">
+              <label class="setting-label">🎯 Luật Thắng Thua:</label>
+              <div class="radio-grid">
+                <label class="radio-card active">
+                  <input type="radio" name="gameMode" value="deathmatch" checked>
+                  <div class="card-title">⚔️ Sinh tồn</div>
+                  <div class="card-desc">Hạ hết tank địch</div>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="gameMode" value="capture_flag">
+                  <div class="card-title">🚩 Cướp cờ</div>
+                  <div class="card-desc">Đem cờ về căn cứ</div>
+                </label>
+              </div>
+            </div>
           </div>
 
-          <!-- Độ khó của Bot -->
-          <div class="setting-group">
-            <label class="setting-label">🧠 Độ thông minh Bot AI:</label>
-            <select id="botDifficultySelect" class="form-select">
-              <option value="easy">Dễ (Thong thả, ít né)</option>
-              <option value="medium" selected>Vừa phải (Thông minh, biết nhặt hòm)</option>
-              <option value="hard">Khó (Đội hình mạnh, ngắm cực gắt)</option>
-            </select>
-          </div>
+          <div class="modal-col">
+            <!-- Số lượng Xe Tank Địch -->
+            <div class="setting-group">
+              <label class="setting-label">🤖 Số lượng Tank Địch:</label>
+              <div class="slider-row">
+                <input type="range" id="enemyCountSlider" min="1" max="6" value="3" step="1">
+                <span class="slider-val-badge" id="sliderValDisplay">3 chiếc</span>
+              </div>
+            </div>
 
-          <!-- Chướng ngại vật tương tác -->
-          <div class="setting-group">
-            <label class="setting-label">📦 Vật phẩm tương tác trên Map:</label>
-            <label class="toggle-row">
-              <input type="checkbox" id="chkCrates" checked>
-              <span>Thùng gỗ phá hủy & Thùng thuốc nổ TNT 💥</span>
-            </label>
+            <!-- Độ khó -->
+            <div class="setting-group">
+              <label class="setting-label">🧠 Độ thông minh Bot AI:</label>
+              <select id="botDifficultySelect" class="form-select">
+                <option value="easy">Dễ (Thong thả)</option>
+                <option value="medium" selected>Vừa phải (Thông minh)</option>
+                <option value="hard">Khó (Ngắm chuẩn & gắt)</option>
+              </select>
+            </div>
+
+            <!-- Thùng gỗ / TNT -->
+            <div class="setting-group">
+              <label class="setting-label">📦 Vật phẩm tương tác:</label>
+              <label class="toggle-row">
+                <input type="checkbox" id="chkCrates" checked>
+                <span>Thùng gỗ & Thuốc nổ TNT 💥</span>
+              </label>
+            </div>
           </div>
         </div>
       </div>
       <div class="modal-footer">
-        <button id="btnSaveAndPlay" class="btn-start-war">XUẤT KÍCH NGAY 🔥</button>
+        <button id="btnSaveAndPlay" class="btn-start-war">VÀO TRẬN CHIẾN NGAY 🔥</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Overlay Modal -->
+  <div class="banner-overlay" id="pauseModal" style="display:none;">
+    <div class="banner-box pause-box">
+      <div class="banner-icon">⏸️</div>
+      <h1 class="banner-title">TẠM DỪNG</h1>
+      <p class="banner-desc">Trận đấu đang tạm nghỉ. Sẵn sàng quay lại chiến trường chưa?</p>
+      <div class="banner-actions">
+        <button class="btn-start-war" id="btnResumeGame">Tiếp Tục ▶️</button>
+        <button class="btn-secondary" id="btnPauseRestart">Chơi Lại 🔄</button>
+        <button class="btn-secondary" id="btnPauseSettings">Đổi Chế Độ / Map ⚙️</button>
       </div>
     </div>
   </div>
@@ -161,7 +205,7 @@
       <p class="banner-desc" id="bannerDesc">Bạn đã tiêu diệt toàn bộ xe tăng đối phương!</p>
       <div class="banner-actions">
         <button class="btn-start-war" id="btnPlayAgain">Chơi Ván Mới 🎮</button>
-        <button class="btn-secondary" id="btnChangeSettings">Đổi Bản Đồ 🗺️</button>
+        <button class="btn-secondary" id="btnChangeSettings">Đổi Chế Độ / Map 🗺️</button>
       </div>
     </div>
   </div>

@@ -1,10 +1,12 @@
 /**
- * TANK TROUBLE CARTOON 2026 - ANDROID LANDSCAPE EDITION
- * - 4 Bản đồ địa hình hoạt hình: Tấm Sắt, Đất Hoang Dã, Băng Giá, Núi Lửa
- * - Màn hình ngang widescreen (960x540) tối ưu Android
- * - Đồ họa hoạt hình (Cartoon Chibi Tank, gạch, thép, băng, dung nham, chữ nổi)
- * - Fix triệt để lỗi bot kẹt tường lúc spawn & nâng cấp AI né tường + lướt né đạn
- * - Đa dạng chủng loại Bot (Thường, Trinh sát, Giáp nặng 2 HP, Bắn tỉa) & Thùng gỗ/TNT
+ * TANK PRO & BANGBANG EDITION 2026
+ * - Responsive 100% cho mọi màn hình điện thoại ngang (không tràn viền)
+ * - Nút Tạm Dừng (Pause/Resume) + Màn hình chọn chế độ ngay khi mới vào
+ * - Hai chế độ lớn:
+ *   1. Thường (Xe tăng hoạt hình cổ điển + Lướt né đạn)
+ *   2. BangBang (10 mẫu Tank BangBang huyền thoại + Hiệu ứng bắn & Chiêu cuối đặc trưng)
+ * - 4 Địa hình: Tấm Sắt, Đất Đỏ, Băng Giá, Núi Lửa
+ * - Đạn nổ ngay khi trúng vật cản (không dội tường) + Bot spawn không kẹt tường
  */
 
 const CANVAS_W = 960;
@@ -27,7 +29,6 @@ const MAPS = [
       { x: 0, y: 524, w: 960, h: 16 },
       { x: 0, y: 0, w: 16, h: 540 },
       { x: 944, y: 0, w: 16, h: 540 },
-      // Kết cấu nhà máy đối xứng thoáng rộng
       { x: 180, y: 95, w: 22, h: 150 },
       { x: 180, y: 295, w: 22, h: 150 },
       { x: 340, y: 155, w: 130, h: 22 },
@@ -61,7 +62,6 @@ const MAPS = [
       { x: 0, y: 524, w: 960, h: 16 },
       { x: 0, y: 0, w: 16, h: 540 },
       { x: 944, y: 0, w: 16, h: 540 },
-      // Hẻm núi rộng rãi không kẹt
       { x: 160, y: 90, w: 140, h: 20 },
       { x: 160, y: 430, w: 140, h: 20 },
       { x: 310, y: 185, w: 22, h: 170 },
@@ -97,7 +97,6 @@ const MAPS = [
       { x: 0, y: 524, w: 960, h: 16 },
       { x: 0, y: 0, w: 16, h: 540 },
       { x: 944, y: 0, w: 16, h: 540 },
-      // Khối băng pha lê
       { x: 200, y: 120, w: 100, h: 24 },
       { x: 200, y: 396, w: 100, h: 24 },
       { x: 420, y: 258, w: 120, h: 24 },
@@ -121,7 +120,7 @@ const MAPS = [
     id: 'volcano_caldera',
     name: 'Hố Núi Lửa',
     shortName: '🌋 Núi Lửa',
-    sub: 'Đá đen & khe dung nham',
+    sub: 'Đá đen & dung nham',
     theme: 'volcano',
     icon: '🌋',
     thumbBg: 'linear-gradient(135deg, #f97316, #292524)',
@@ -130,7 +129,6 @@ const MAPS = [
       { x: 0, y: 524, w: 960, h: 16 },
       { x: 0, y: 0, w: 16, h: 540 },
       { x: 944, y: 0, w: 16, h: 540 },
-      // Pháo đài hắc diện thạch
       { x: 185, y: 130, w: 24, h: 110 },
       { x: 185, y: 300, w: 24, h: 110 },
       { x: 360, y: 95, w: 240, h: 22 },
@@ -153,6 +151,52 @@ const MAPS = [
   }
 ];
 
+// ==========================================
+// 2. BỘ SƯU TẬP TANK BANGBANG HUYỀN THOẠI
+// ==========================================
+const BANGBANG_TANKS = {
+  gundam: {
+    id: 'gundam', name: 'Gundam', skillName: 'Quạt Beam',
+    hp: 2, speedMul: 1.05, shotStyle: 'beam', shotColor: '#f472b6', speed: 5.8
+  },
+  ironman: {
+    id: 'ironman', name: 'Iron Man', skillName: 'Unibeam',
+    hp: 2, speedMul: 1.08, shotStyle: 'plasma', shotColor: '#38bdf8', speed: 6.0
+  },
+  chopper: {
+    id: 'chopper', name: 'Chopper', skillName: 'Hoa Anh Đào',
+    hp: 2, speedMul: 1.12, shotStyle: 'sakura', shotColor: '#f9a8d4', speed: 5.2
+  },
+  spiderman: {
+    id: 'spiderman', name: 'Spider-Man', skillName: 'Bẫy Tơ Nhện',
+    hp: 2, speedMul: 1.15, shotStyle: 'web', shotColor: '#ffffff', speed: 5.6
+  },
+  pegasus: {
+    id: 'pegasus', name: 'Pegasus', skillName: 'Sao Băng',
+    hp: 2, speedMul: 1.12, shotStyle: 'star', shotColor: '#facc15', speed: 5.8
+  },
+  naruto: {
+    id: 'naruto', name: 'Naruto', skillName: 'Rasengan',
+    hp: 2, speedMul: 1.12, shotStyle: 'shuriken', shotColor: '#cbd5e1', speed: 5.9
+  },
+  goku: {
+    id: 'goku', name: 'Songoku', skillName: 'Kamehameha',
+    hp: 2, speedMul: 1.06, shotStyle: 'ki', shotColor: '#fde047', speed: 6.0
+  },
+  panda: {
+    id: 'panda', name: 'Panda', skillName: 'Xoáy Trúc',
+    hp: 2, speedMul: 1.0, shotStyle: 'bamboo', shotColor: '#4ade80', speed: 5.4
+  },
+  mammoth: {
+    id: 'mammoth', name: 'Ma Mút', skillName: 'Đạn Khổng Lồ',
+    hp: 3, speedMul: 0.88, shotStyle: 'heavy_ice', shotColor: '#93c5fd', speed: 4.9
+  },
+  ghostrider: {
+    id: 'ghostrider', name: 'Ghost Rider', skillName: 'Vòng Lửa',
+    hp: 2, speedMul: 1.1, shotStyle: 'hellfire', shotColor: '#fb923c', speed: 5.7
+  }
+};
+
 const TANK_COLORS = {
   player: { body: '#38bdf8', bodyDark: '#0284c7', turret: '#0ea5e9', turretDark: '#0369a1', highlight: '#bae6fd', track: '#334155', trackWheel: '#64748b' },
   enemy1: { body: '#fb7185', bodyDark: '#e11d48', turret: '#f43f5e', turretDark: '#be123c', highlight: '#fecdd3', track: '#334155', trackWheel: '#64748b' },
@@ -162,7 +206,6 @@ const TANK_COLORS = {
   enemy5: { body: '#fb923c', bodyDark: '#ea580c', turret: '#f97316', turretDark: '#c2410c', highlight: '#ffedd5', track: '#334155', trackWheel: '#64748b' }
 };
 
-// Đa dạng chủng loại xe tăng địch
 const BOT_ARCHETYPES = {
   standard: { label: 'Thường', hp: 1, speedMul: 1.0, radius: 16, reloadMul: 1.0, bulletSpeed: 4.9, barrelLen: 22 },
   scout:    { label: 'Trinh sát', hp: 1, speedMul: 1.32, radius: 14, reloadMul: 0.78, bulletSpeed: 5.2, barrelLen: 20 },
@@ -173,7 +216,7 @@ const BOT_ARCHETYPES = {
 const WEAPON_TYPES = {
   CANNON:  { name: 'ĐẠN THƯỜNG', icon: '💣', ammo: Infinity },
   MISSILE: { name: 'TÊN LỬA ĐUỔI', icon: '🚀', ammo: 3 },
-  LASER:   { name: 'LASER XUYÊN TƯỜNG', icon: '⚡', ammo: 2 },
+  LASER:   { name: 'LASER XUYÊN', icon: '⚡', ammo: 2 },
   SHOTGUN: { name: 'ĐẠN CHÙM', icon: '💥', ammo: 4 },
   TURBO:   { name: 'SIÊU TỐC', icon: '⏩', ammo: 12 },
   MINE:    { name: 'MÌN NỔ', icon: '🧨', ammo: 3 },
@@ -181,19 +224,23 @@ const WEAPON_TYPES = {
 };
 
 // ==========================================
-// 2. STATE GAME TỔNG QUAN
+// 3. STATE GAME TỔNG QUAN
 // ==========================================
 const Game = {
   canvas: document.getElementById('gameCanvas'),
   ctx: null,
   groundCanvas: null,
   groundMapId: null,
+  gameStyle: 'normal', // 'normal' hoặc 'bangbang'
+  playerModel: 'gundam',
+  enemyModel: 'random',
   mode: 'deathmatch',
   selectedMap: MAPS[0],
   enemyCount: 3,
   botDifficulty: 'medium',
   enableCrates: true,
   score: 0,
+  paused: true, // Chờ người chơi chọn chế độ ngay lúc mới vào
   over: false,
   screenShake: 0,
 
@@ -211,13 +258,35 @@ const Game = {
   powerups: [],
   flag: null,
 
-  keys: { up: false, down: false, left: false, right: false, fire: false, dash: false },
+  keys: { up: false, down: false, left: false, right: false, fire: false },
   joystick: { active: false, angle: 0, power: 0 },
   audioCtx: null
 };
 
 // ==========================================
-// 3. ÂM THANH & RUNG PHẢN HỒI
+// 4. RESPONSIVE CANVAS FITTER (CHỐNG TRÀN MÀN HÌNH)
+// ==========================================
+function fitCanvas() {
+  const container = document.getElementById('canvasContainer');
+  const canvas = Game.canvas;
+  if (!container || !canvas) return;
+  const cw = container.clientWidth;
+  const ch = container.clientHeight;
+  if (cw <= 0 || ch <= 0) return;
+
+  const targetRatio = CANVAS_W / CANVAS_H;
+  const containerRatio = cw / ch;
+  if (containerRatio > targetRatio) {
+    canvas.style.height = `${ch}px`;
+    canvas.style.width = `${Math.floor(ch * targetRatio)}px`;
+  } else {
+    canvas.style.width = `${cw}px`;
+    canvas.style.height = `${Math.floor(cw / targetRatio)}px`;
+  }
+}
+
+// ==========================================
+// 5. ÂM THANH & RUNG PHẢN HỒI
 // ==========================================
 function triggerHaptic(duration = 35) {
   try {
@@ -241,49 +310,56 @@ function playSound(type) {
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(300, now);
       osc.frequency.exponentialRampToValueAtTime(45, now + 0.14);
-      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.setValueAtTime(0.24, now);
       gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
       osc.start(); osc.stop(now + 0.14);
-    } else if (type === 'missile') {
+    } else if (type === 'beam') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(780, now);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.14);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+      osc.start(); osc.stop(now + 0.14);
+    } else if (type === 'missile' || type === 'skill') {
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(180, now);
-      osc.frequency.linearRampToValueAtTime(480, now + 0.24);
-      gain.gain.setValueAtTime(0.22, now);
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.linearRampToValueAtTime(620, now + 0.24);
+      gain.gain.setValueAtTime(0.26, now);
       gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
       osc.start(); osc.stop(now + 0.24);
     } else if (type === 'laser') {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(980, now);
-      osc.frequency.exponentialRampToValueAtTime(160, now + 0.2);
-      gain.gain.setValueAtTime(0.35, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-      osc.start(); osc.stop(now + 0.2);
-    } else if (type === 'bounce' || type === 'impact') {
+      osc.frequency.exponentialRampToValueAtTime(160, now + 0.22);
+      gain.gain.setValueAtTime(0.32, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+      osc.start(); osc.stop(now + 0.22);
+    } else if (type === 'impact' || type === 'bounce') {
       osc.type = 'square';
       osc.frequency.setValueAtTime(190, now);
       osc.frequency.exponentialRampToValueAtTime(45, now + 0.08);
-      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.setValueAtTime(0.16, now);
       gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
       osc.start(); osc.stop(now + 0.08);
     } else if (type === 'explode') {
       osc.type = 'square';
       osc.frequency.setValueAtTime(150, now);
       osc.frequency.exponentialRampToValueAtTime(22, now + 0.42);
-      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.setValueAtTime(0.42, now);
       gain.gain.exponentialRampToValueAtTime(0.01, now + 0.42);
       osc.start(); osc.stop(now + 0.42);
     } else if (type === 'armor') {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(500, now);
       osc.frequency.exponentialRampToValueAtTime(220, now + 0.12);
-      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.setValueAtTime(0.24, now);
       gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
       osc.start(); osc.stop(now + 0.12);
     } else if (type === 'powerup' || type === 'dash') {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(440, now);
       osc.frequency.setValueAtTime(760, now + 0.09);
-      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.setValueAtTime(0.24, now);
       gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
       osc.start(); osc.stop(now + 0.22);
     }
@@ -291,7 +367,7 @@ function playSound(type) {
 }
 
 // ==========================================
-// 4. VẼ NỀN ĐẤT HOẠT HÌNH CHO 4 LOẠI MAP
+// 6. VẼ NỀN ĐẤT & TƯỜNG HOẠT HÌNH 4 MAP
 // ==========================================
 function getGroundCanvas(map) {
   if (Game.groundCanvas && Game.groundMapId === map.id) return Game.groundCanvas;
@@ -301,7 +377,6 @@ function getGroundCanvas(map) {
   off.height = CANVAS_H;
   const g = off.getContext('2d');
 
-  // Seed giả ngẫu nhiên cố định theo tên map để họa tiết luôn đẹp và đồng nhất
   let seed = map.id.split('').reduce((a, c) => a + c.charCodeAt(0) * 17, 13);
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
@@ -309,242 +384,99 @@ function getGroundCanvas(map) {
   };
 
   if (map.theme === 'steel') {
-    // 1. NỀN TẤM SẮT CÔNG NGHIỆP HOẠT HÌNH
     g.fillStyle = '#94a3b8';
     g.fillRect(0, 0, CANVAS_W, CANVAS_H);
-
     const tileW = 80, tileH = 90;
     for (let y = 0; y < CANVAS_H; y += tileH) {
       for (let x = 0; x < CANVAS_W; x += tileW) {
-        const shade = rand() > 0.5 ? '#9fb0c4' : '#8b9cb1';
-        g.fillStyle = shade;
+        g.fillStyle = rand() > 0.5 ? '#9fb0c4' : '#8b9cb1';
         g.fillRect(x + 2, y + 2, tileW - 4, tileH - 4);
-
-        // Viền sáng cạnh trên trái + cạnh tối dưới phải tạo độ nổi 3D tấm thép
-        g.strokeStyle = '#cbd5e1';
-        g.lineWidth = 2;
-        g.beginPath();
-        g.moveTo(x + 2, y + tileH - 2);
-        g.lineTo(x + 2, y + 2);
-        g.lineTo(x + tileW - 2, y + 2);
-        g.stroke();
-
+        g.strokeStyle = '#cbd5e1'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(x + 2, y + tileH - 2); g.lineTo(x + 2, y + 2); g.lineTo(x + tileW - 2, y + 2); g.stroke();
         g.strokeStyle = '#475569';
-        g.lineWidth = 2;
-        g.beginPath();
-        g.moveTo(x + tileW - 2, y + 2);
-        g.lineTo(x + tileW - 2, y + tileH - 2);
-        g.lineTo(x + 2, y + tileH - 2);
-        g.stroke();
+        g.beginPath(); g.moveTo(x + tileW - 2, y + 2); g.lineTo(x + tileW - 2, y + tileH - 2); g.lineTo(x + 2, y + tileH - 2); g.stroke();
 
-        // 4 Đinh tán (rivets) ở góc mỗi tấm sắt
-        const rivets = [
-          [x + 10, y + 10], [x + tileW - 10, y + 10],
-          [x + 10, y + tileH - 10], [x + tileW - 10, y + tileH - 10]
-        ];
+        const rivets = [[x + 10, y + 10], [x + tileW - 10, y + 10], [x + 10, y + tileH - 10], [x + tileW - 10, y + tileH - 10]];
         for (const [rx, ry] of rivets) {
-          g.beginPath();
-          g.arc(rx, ry, 3.2, 0, Math.PI * 2);
-          g.fillStyle = '#64748b';
-          g.fill();
-          g.strokeStyle = '#334155';
-          g.lineWidth = 1;
-          g.stroke();
-          g.beginPath();
-          g.arc(rx - 0.8, ry - 0.8, 1.1, 0, Math.PI * 2);
-          g.fillStyle = '#e2e8f0';
-          g.fill();
+          g.beginPath(); g.arc(rx, ry, 3.2, 0, Math.PI * 2); g.fillStyle = '#64748b'; g.fill();
+          g.strokeStyle = '#334155'; g.lineWidth = 1; g.stroke();
+          g.beginPath(); g.arc(rx - 0.8, ry - 0.8, 1.1, 0, Math.PI * 2); g.fillStyle = '#e2e8f0'; g.fill();
         }
-
-        // Gân nổi chống trượt (Diamond plate) nhẹ ở giữa vài tấm
         if (rand() > 0.55) {
-          g.strokeStyle = 'rgba(255,255,255,0.18)';
-          g.lineWidth = 2;
+          g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 2;
           for (let px = x + 22; px < x + tileW - 18; px += 16) {
-            g.beginPath();
-            g.moveTo(px, y + tileH / 2 - 6);
-            g.lineTo(px + 6, y + tileH / 2 + 6);
-            g.stroke();
+            g.beginPath(); g.moveTo(px, y + tileH / 2 - 6); g.lineTo(px + 6, y + tileH / 2 + 6); g.stroke();
           }
         }
       }
     }
-    // Vạch cảnh báo vàng đen dọc lối giữa
     g.fillStyle = 'rgba(250, 204, 21, 0.22)';
-    for (let sx = 40; sx < CANVAS_W - 40; sx += 48) {
-      g.fillRect(sx, CANVAS_H / 2 - 4, 24, 8);
-    }
-
+    for (let sx = 40; sx < CANVAS_W - 40; sx += 48) g.fillRect(sx, CANVAS_H / 2 - 4, 24, 8);
   } else if (map.theme === 'earth') {
-    // 2. NỀN ĐẤT HOANG DÃ HOẠT HÌNH (Đất cát, sỏi, bụi cỏ)
     g.fillStyle = '#e8cf9d';
     g.fillRect(0, 0, CANVAS_W, CANVAS_H);
-
-    // Các mảng đất đắp organic
     for (let i = 0; i < 42; i++) {
-      const px = rand() * CANVAS_W;
-      const py = rand() * CANVAS_H;
-      const rx = 25 + rand() * 55;
-      const ry = 18 + rand() * 38;
       g.fillStyle = rand() > 0.45 ? 'rgba(210, 173, 114, 0.5)' : 'rgba(246, 226, 184, 0.55)';
       g.beginPath();
-      g.ellipse(px, py, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
+      g.ellipse(rand() * CANVAS_W, rand() * CANVAS_H, 25 + rand() * 55, 18 + rand() * 38, rand() * Math.PI, 0, Math.PI * 2);
       g.fill();
     }
-
-    // Vết nứt đất hoạt hình
-    g.strokeStyle = '#b98b4f';
-    g.lineWidth = 2;
+    g.strokeStyle = '#b98b4f'; g.lineWidth = 2;
     for (let i = 0; i < 20; i++) {
-      let cx = 30 + rand() * (CANVAS_W - 60);
-      let cy = 30 + rand() * (CANVAS_H - 60);
-      g.beginPath();
-      g.moveTo(cx, cy);
-      for (let s = 0; s < 3; s++) {
-        cx += (rand() - 0.5) * 32;
-        cy += (rand() - 0.5) * 24;
-        g.lineTo(cx, cy);
-      }
+      let cx = 30 + rand() * (CANVAS_W - 60), cy = 30 + rand() * (CANVAS_H - 60);
+      g.beginPath(); g.moveTo(cx, cy);
+      for (let s = 0; s < 3; s++) { cx += (rand() - 0.5) * 32; cy += (rand() - 0.5) * 24; g.lineTo(cx, cy); }
       g.stroke();
     }
-
-    // Sỏi đá & bụi cỏ xanh hoạt hình
     for (let i = 0; i < 36; i++) {
-      const gx = 25 + rand() * (CANVAS_W - 50);
-      const gy = 25 + rand() * (CANVAS_H - 50);
+      const gx = 25 + rand() * (CANVAS_W - 50), gy = 25 + rand() * (CANVAS_H - 50);
       if (rand() > 0.45) {
-        // Sỏi tròn
-        g.fillStyle = '#a88454';
-        g.strokeStyle = '#785730';
-        g.lineWidth = 1.5;
-        g.beginPath();
-        g.ellipse(gx, gy, 5 + rand() * 4, 3.5 + rand() * 3, rand(), 0, Math.PI * 2);
-        g.fill();
-        g.stroke();
+        g.fillStyle = '#a88454'; g.strokeStyle = '#785730'; g.lineWidth = 1.5;
+        g.beginPath(); g.ellipse(gx, gy, 5 + rand() * 4, 3.5 + rand() * 3, rand(), 0, Math.PI * 2); g.fill(); g.stroke();
       } else {
-        // Khóm cỏ hoạt hình 3 lá
-        g.strokeStyle = '#22c55e';
-        g.lineWidth = 2.5;
-        g.lineCap = 'round';
-        g.beginPath();
-        g.moveTo(gx, gy); g.lineTo(gx - 5, gy - 8);
-        g.moveTo(gx, gy); g.lineTo(gx + 1, gy - 10);
-        g.moveTo(gx, gy); g.lineTo(gx + 6, gy - 7);
-        g.stroke();
+        g.strokeStyle = '#22c55e'; g.lineWidth = 2.5; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx - 5, gy - 8); g.moveTo(gx, gy); g.lineTo(gx + 1, gy - 10); g.moveTo(gx, gy); g.lineTo(gx + 6, gy - 7); g.stroke();
       }
     }
-
   } else if (map.theme === 'ice') {
-    // 3. NỀN BĂNG GIÁ HOẠT HÌNH (Băng pha lê, vệt sáng, vết nứt băng)
     const grad = g.createLinearGradient(0, 0, CANVAS_W, CANVAS_H);
-    grad.addColorStop(0, '#dff7ff');
-    grad.addColorStop(0.5, '#bae6fd');
-    grad.addColorStop(1, '#cdeefd');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, CANVAS_W, CANVAS_H);
-
-    // Mảng băng lớn nhiều cạnh
+    grad.addColorStop(0, '#dff7ff'); grad.addColorStop(0.5, '#bae6fd'); grad.addColorStop(1, '#cdeefd');
+    g.fillStyle = grad; g.fillRect(0, 0, CANVAS_W, CANVAS_H);
     for (let i = 0; i < 24; i++) {
-      const ix = rand() * CANVAS_W;
-      const iy = rand() * CANVAS_H;
-      const w = 60 + rand() * 90;
-      const h = 45 + rand() * 70;
+      const ix = rand() * CANVAS_W, iy = rand() * CANVAS_H, w = 60 + rand() * 90, h = 45 + rand() * 70;
       g.fillStyle = rand() > 0.5 ? 'rgba(255, 255, 255, 0.35)' : 'rgba(125, 211, 252, 0.28)';
-      g.beginPath();
-      g.moveTo(ix, iy);
-      g.lineTo(ix + w, iy + 10);
-      g.lineTo(ix + w - 18, iy + h);
-      g.lineTo(ix - 12, iy + h - 8);
-      g.closePath();
-      g.fill();
+      g.beginPath(); g.moveTo(ix, iy); g.lineTo(ix + w, iy + 10); g.lineTo(ix + w - 18, iy + h); g.lineTo(ix - 12, iy + h - 8); g.closePath(); g.fill();
     }
-
-    // Dải ánh sáng phản chiếu chéo trên mặt băng
     g.fillStyle = 'rgba(255, 255, 255, 0.32)';
     for (let sx = -100; sx < CANVAS_W + 200; sx += 210) {
-      g.beginPath();
-      g.moveTo(sx, 0);
-      g.lineTo(sx + 55, 0);
-      g.lineTo(sx - 150, CANVAS_H);
-      g.lineTo(sx - 205, CANVAS_H);
-      g.closePath();
-      g.fill();
+      g.beginPath(); g.moveTo(sx, 0); g.lineTo(sx + 55, 0); g.lineTo(sx - 150, CANVAS_H); g.lineTo(sx - 205, CANVAS_H); g.closePath(); g.fill();
     }
-
-    // Đường nứt băng sắc nét màu trắng xanh
     for (let i = 0; i < 16; i++) {
-      let cx = 40 + rand() * (CANVAS_W - 80);
-      let cy = 40 + rand() * (CANVAS_H - 80);
-      g.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-      g.lineWidth = 2;
-      g.beginPath();
-      g.moveTo(cx, cy);
-      for (let k = 0; k < 4; k++) {
-        cx += (rand() - 0.5) * 48;
-        cy += (rand() - 0.5) * 38;
-        g.lineTo(cx, cy);
-      }
+      let cx = 40 + rand() * (CANVAS_W - 80), cy = 40 + rand() * (CANVAS_H - 80);
+      g.strokeStyle = 'rgba(255, 255, 255, 0.85)'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(cx, cy);
+      for (let k = 0; k < 4; k++) { cx += (rand() - 0.5) * 48; cy += (rand() - 0.5) * 38; g.lineTo(cx, cy); }
       g.stroke();
     }
-
   } else if (map.theme === 'volcano') {
-    // 4. NỀN NÚI LỬA HOẠT HÌNH (Đá bazan & mạch dung nham nóng chảy)
-    g.fillStyle = '#2b2322';
-    g.fillRect(0, 0, CANVAS_W, CANVAS_H);
-
-    // Các mảng đá núi lửa tối màu
+    g.fillStyle = '#2b2322'; g.fillRect(0, 0, CANVAS_W, CANVAS_H);
     for (let i = 0; i < 45; i++) {
-      const rx = rand() * CANVAS_W;
-      const ry = rand() * CANVAS_H;
-      const rad = 20 + rand() * 45;
       g.fillStyle = rand() > 0.5 ? '#352b29' : '#211a19';
-      g.beginPath();
-      g.arc(rx, ry, rad, 0, Math.PI * 2);
-      g.fill();
+      g.beginPath(); g.arc(rand() * CANVAS_W, rand() * CANVAS_H, 20 + rand() * 45, 0, Math.PI * 2); g.fill();
     }
-
-    // Mạch khe dung nham phát sáng uốn lượn
     for (let i = 0; i < 14; i++) {
-      let lx = 30 + rand() * (CANVAS_W - 60);
-      let ly = 30 + rand() * (CANVAS_H - 60);
+      let lx = 30 + rand() * (CANVAS_W - 60), ly = 30 + rand() * (CANVAS_H - 60);
       const pts = [{ x: lx, y: ly }];
-      for (let k = 0; k < 4; k++) {
-        lx += (rand() - 0.5) * 75;
-        ly += (rand() - 0.5) * 65;
-        pts.push({ x: lx, y: ly });
-      }
-
-      // Viền cam đỏ rực
-      g.lineCap = 'round';
-      g.lineJoin = 'round';
-      g.strokeStyle = 'rgba(239, 68, 68, 0.55)';
-      g.lineWidth = 9;
-      g.beginPath();
-      g.moveTo(pts[0].x, pts[0].y);
-      pts.slice(1).forEach(p => g.lineTo(p.x, p.y));
-      g.stroke();
-
-      // Lõi vàng nóng chảy
-      g.strokeStyle = '#fb923c';
-      g.lineWidth = 4;
-      g.stroke();
-
-      g.strokeStyle = '#fde047';
-      g.lineWidth = 1.6;
-      g.stroke();
+      for (let k = 0; k < 4; k++) { lx += (rand() - 0.5) * 75; ly += (rand() - 0.5) * 65; pts.push({ x: lx, y: ly }); }
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      g.strokeStyle = 'rgba(239, 68, 68, 0.55)'; g.lineWidth = 9;
+      g.beginPath(); g.moveTo(pts[0].x, pts[0].y); pts.slice(1).forEach(p => g.lineTo(p.x, p.y)); g.stroke();
+      g.strokeStyle = '#fb923c'; g.lineWidth = 4; g.stroke();
+      g.strokeStyle = '#fde047'; g.lineWidth = 1.6; g.stroke();
     }
-
-    // Đá cuội núi lửa
     for (let i = 0; i < 30; i++) {
-      const sx = 25 + rand() * (CANVAS_W - 50);
-      const sy = 25 + rand() * (CANVAS_H - 50);
-      g.fillStyle = '#443836';
-      g.strokeStyle = '#140f0e';
-      g.lineWidth = 1.5;
-      g.beginPath();
-      g.arc(sx, sy, 3 + rand() * 5, 0, Math.PI * 2);
-      g.fill();
-      g.stroke();
+      g.fillStyle = '#443836'; g.strokeStyle = '#140f0e'; g.lineWidth = 1.5;
+      g.beginPath(); g.arc(25 + rand() * (CANVAS_W - 50), 25 + rand() * (CANVAS_H - 50), 3 + rand() * 5, 0, Math.PI * 2); g.fill(); g.stroke();
     }
   }
 
@@ -554,118 +486,243 @@ function getGroundCanvas(map) {
 }
 
 function drawThemedWall(ctx, w, theme) {
-  // Đổ bóng hoạt hình
   ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-  ctx.beginPath();
-  ctx.roundRect(w.x + 4, w.y + 4, w.w, w.h, 4);
-  ctx.fill();
+  ctx.beginPath(); ctx.roundRect(w.x + 4, w.y + 4, w.w, w.h, 4); ctx.fill();
 
   if (theme === 'steel') {
-    // Tường Thép Bọc Giáp
-    ctx.fillStyle = '#475569';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(w.x, w.y, w.w, w.h, 3);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#64748b';
-    ctx.fillRect(w.x + 2, w.y + 2, Math.max(0, w.w - 4), Math.min(w.h - 4, 5));
-
-    // Đinh tán trên tường thép
+    ctx.fillStyle = '#475569'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(w.x, w.y, w.w, w.h, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.fillRect(w.x + 2, w.y + 2, Math.max(0, w.w - 4), Math.min(w.h - 4, 5));
     ctx.fillStyle = '#cbd5e1';
     if (w.w >= w.h) {
-      for (let rx = w.x + 14; rx < w.x + w.w - 10; rx += 32) {
-        ctx.beginPath(); ctx.arc(rx, w.y + w.h / 2, 2.5, 0, Math.PI * 2); ctx.fill();
-      }
+      for (let rx = w.x + 14; rx < w.x + w.w - 10; rx += 32) { ctx.beginPath(); ctx.arc(rx, w.y + w.h / 2, 2.5, 0, Math.PI * 2); ctx.fill(); }
     } else {
-      for (let ry = w.y + 14; ry < w.y + w.h - 10; ry += 32) {
-        ctx.beginPath(); ctx.arc(w.x + w.w / 2, ry, 2.5, 0, Math.PI * 2); ctx.fill();
-      }
+      for (let ry = w.y + 14; ry < w.y + w.h - 10; ry += 32) { ctx.beginPath(); ctx.arc(w.x + w.w / 2, ry, 2.5, 0, Math.PI * 2); ctx.fill(); }
     }
   } else if (theme === 'ice') {
-    // Tường Băng Pha Lê
-    ctx.fillStyle = '#38bdf8';
-    ctx.strokeStyle = '#0c4a6e';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(w.x, w.y, w.w, w.h, 5);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#e0f2fe';
-    ctx.beginPath();
-    ctx.roundRect(w.x + 3, w.y + 3, Math.max(0, w.w - 6), Math.min(w.h - 6, 5), 3);
-    ctx.fill();
-
-    // Khứa pha lê bên trong
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-    ctx.lineWidth = 2;
+    ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(w.x, w.y, w.w, w.h, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.roundRect(w.x + 3, w.y + 3, Math.max(0, w.w - 6), Math.min(w.h - 6, 5), 3); ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)'; ctx.lineWidth = 2;
     if (w.w > w.h) {
-      for (let ix = w.x + 20; ix < w.x + w.w - 15; ix += 36) {
-        ctx.beginPath(); ctx.moveTo(ix, w.y + 4); ctx.lineTo(ix - 6, w.y + w.h - 4); ctx.stroke();
-      }
+      for (let ix = w.x + 20; ix < w.x + w.w - 15; ix += 36) { ctx.beginPath(); ctx.moveTo(ix, w.y + 4); ctx.lineTo(ix - 6, w.y + w.h - 4); ctx.stroke(); }
     } else {
-      for (let iy = w.y + 20; iy < w.y + w.h - 15; iy += 36) {
-        ctx.beginPath(); ctx.moveTo(w.x + 4, iy); ctx.lineTo(w.x + w.w - 4, iy - 6); ctx.stroke();
-      }
+      for (let iy = w.y + 20; iy < w.y + w.h - 15; iy += 36) { ctx.beginPath(); ctx.moveTo(w.x + 4, iy); ctx.lineTo(w.x + w.w - 4, iy - 6); ctx.stroke(); }
     }
   } else if (theme === 'volcano') {
-    // Tường Đá Hắc Diện Thạch Núi Lửa
-    ctx.fillStyle = '#44403c';
-    ctx.strokeStyle = '#0c0a09';
-    ctx.lineWidth = 3;
+    ctx.fillStyle = '#44403c'; ctx.strokeStyle = '#0c0a09'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(w.x, w.y, w.w, w.h, 4); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(w.x, w.y, w.w, w.h, 4);
-    ctx.fill();
+    if (w.w >= w.h) { ctx.moveTo(w.x + 8, w.y + w.h / 2); ctx.lineTo(w.x + w.w - 8, w.y + w.h / 2); }
+    else { ctx.moveTo(w.x + w.w / 2, w.y + 8); ctx.lineTo(w.x + w.w / 2, w.y + w.h - 8); }
     ctx.stroke();
-
-    // Khe rãnh rực đỏ cam
-    ctx.strokeStyle = '#f97316';
-    ctx.lineWidth = 2;
-    if (w.w >= w.h) {
-      ctx.beginPath();
-      ctx.moveTo(w.x + 8, w.y + w.h / 2);
-      ctx.lineTo(w.x + w.w - 8, w.y + w.h / 2);
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.moveTo(w.x + w.w / 2, w.y + 8);
-      ctx.lineTo(w.x + w.w / 2, w.y + w.h - 8);
-      ctx.stroke();
-    }
   } else {
-    // Tường Gạch Đất Nung (Earth)
-    ctx.fillStyle = '#ea580c';
-    ctx.strokeStyle = '#1e1b18';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(w.x, w.y, w.w, w.h, 4);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#fb923c';
-    ctx.beginPath();
-    ctx.roundRect(w.x + 2, w.y + 2, Math.max(0, w.w - 4), Math.min(w.h - 4, 4), 2);
-    ctx.fill();
-
-    ctx.strokeStyle = '#9a3412';
-    ctx.lineWidth = 1.5;
+    ctx.fillStyle = '#ea580c'; ctx.strokeStyle = '#1e1b18'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(w.x, w.y, w.w, w.h, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.roundRect(w.x + 2, w.y + 2, Math.max(0, w.w - 4), Math.min(w.h - 4, 4), 2); ctx.fill();
+    ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 1.5;
     if (w.w > w.h) {
-      for (let gx = w.x + 24; gx < w.x + w.w - 10; gx += 28) {
-        ctx.beginPath(); ctx.moveTo(gx, w.y + 3); ctx.lineTo(gx, w.y + w.h - 3); ctx.stroke();
-      }
+      for (let gx = w.x + 24; gx < w.x + w.w - 10; gx += 28) { ctx.beginPath(); ctx.moveTo(gx, w.y + 3); ctx.lineTo(gx, w.y + w.h - 3); ctx.stroke(); }
     } else {
-      for (let gy = w.y + 24; gy < w.y + w.h - 10; gy += 28) {
-        ctx.beginPath(); ctx.moveTo(w.x + 3, gy); ctx.lineTo(w.x + w.w - 3, gy); ctx.stroke();
-      }
+      for (let gy = w.y + 24; gy < w.y + w.h - 10; gy += 28) { ctx.beginPath(); ctx.moveTo(w.x + 3, gy); ctx.lineTo(w.x + w.w - 3, gy); ctx.stroke(); }
     }
   }
 }
 
 // ==========================================
-// 5. KIỂM TRA VỊ TRÍ AN TOÀN (CHỐNG KẸT TƯỜNG)
+// 7. VẼ CÁC MẪU TANK BANGBANG HOẠT HÌNH CHI TIẾT
+// ==========================================
+function drawBangBangModel(ctx, modelId, w = 36, h = 28, barrelLen = 24) {
+  const hw = w / 2, hh = h / 2;
+
+  // Khung xích chuẩn (đổi tông theo nhân vật)
+  const drawTracks = (trackColor = '#1e293b', rimColor = '#64748b') => {
+    for (const oy of [-hh - 1, hh - 6.5]) {
+      ctx.fillStyle = trackColor; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.roundRect(-hw - 1, oy, w + 2, 7.5, 3.5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = rimColor;
+      for (let wx = -hw + 5; wx <= hw - 5; wx += 8) {
+        ctx.beginPath(); ctx.arc(wx, oy + 3.7, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  };
+
+  if (modelId === 'gundam') {
+    drawTracks('#334155', '#94a3b8');
+    // Cánh phản lực sau lưng Gundam
+    ctx.fillStyle = '#1d4ed8'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.fillRect(-hw - 3, -hh + 3, 7, h - 6); ctx.strokeRect(-hw - 3, -hh + 3, 7, h - 6);
+    // Thân giáp trắng xanh
+    ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-hw + 2, -hh + 4, w - 4, h - 8, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#2563eb'; ctx.fillRect(-hw + 4, -hh + 5, 10, h - 10);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(hw - 9, -6, 6, 12);
+    // Súng Beam Rifle
+    ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(0, -4, barrelLen, 8, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f472b6'; ctx.fillRect(barrelLen - 5, -3, 5, 6);
+    // Đầu Gundam + Sừng chữ V vàng đặc trưng
+    ctx.beginPath(); ctx.arc(-2, 0, 10, 0, Math.PI * 2); ctx.fillStyle = '#f8fafc'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(-5, -3, 6, 6);
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(-9, -11); ctx.moveTo(-2, 0); ctx.lineTo(-9, 11); ctx.stroke();
+
+  } else if (modelId === 'ironman') {
+    drawTracks('#7f1d1d', '#facc15');
+    // Thân giáp Đỏ - Vàng Gold
+    ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-hw + 2, -hh + 4, w - 4, h - 8, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#facc15'; ctx.fillRect(-hw + 5, -hh + 5, w - 10, 4); ctx.fillRect(-hw + 5, hh - 9, w - 10, 4);
+    // Nòng Repulsor vàng đỏ
+    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(0, -4.5, barrelLen - 1, 9, 3); ctx.fill(); ctx.stroke();
+    // Tháp pháo + Lò phản ứng Arc Reactor phát sáng xanh
+    ctx.beginPath(); ctx.arc(-2, 0, 11, 0, Math.PI * 2); ctx.fillStyle = '#dc2626'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-2, 0, 5.5, 0, Math.PI * 2); ctx.fillStyle = '#38bdf8'; ctx.fill();
+    ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.5; ctx.stroke();
+
+  } else if (modelId === 'chopper') {
+    drawTracks('#78350f', '#d97706');
+    // Thân nâu ấm dễ thương
+    ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-hw + 3, -hh + 4, w - 6, h - 8, 8); ctx.fill(); ctx.stroke();
+    // Hai sừng tuần lộc hai bên
+    ctx.strokeStyle = '#451a03'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-2, -10); ctx.lineTo(-5, -17); ctx.moveTo(-2, 10); ctx.lineTo(-5, 17); ctx.stroke();
+    // Nòng bắn hoa anh đào hồng
+    ctx.fillStyle = '#f472b6'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(0, -4, barrelLen - 2, 8, 4); ctx.fill(); ctx.stroke();
+    // Mũ hồng tròn đặc trưng của Chopper có chữ X trắng!
+    ctx.beginPath(); ctx.arc(-2, 0, 12, 0, Math.PI * 2); ctx.fillStyle = '#f472b6'; ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(2, 4); ctx.moveTo(2, -4); ctx.lineTo(-6, 4); ctx.stroke();
+
+  } else if (modelId === 'spiderman') {
+    drawTracks('#1e3a8a', '#ef4444');
+    // Thân xanh đỏ
+    ctx.fillStyle = '#1d4ed8'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-hw + 3, -hh + 4, w - 6, h - 8, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(-hw + 4, -hh + 6, w - 8, h - 12);
+    // Họa tiết mạng nhện trên thân
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-hw + 4, 0); ctx.lineTo(hw - 4, 0); ctx.moveTo(-4, -hh + 6); ctx.lineTo(-4, hh - 6); ctx.stroke();
+    // Nòng phóng tơ trắng đỏ
+    ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(0, -4, barrelLen - 2, 8, 3); ctx.fill(); ctx.stroke();
+    // Đầu Người Nhện + 2 mắt trắng sắc lẹm!
+    ctx.beginPath(); ctx.arc(-2, 0, 11, 0, Math.PI * 2); ctx.fillStyle = '#ef4444'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(2, -4.5, 4, 2.2, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(2, 4.5, 4, 2.2, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  } else if (modelId === 'pegasus') {
+    // Đôi cánh thiên thần hai bên thân xe
+    ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(-8, -hh); ctx.lineTo(-14, -hh - 10); ctx.lineTo(4, -hh - 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-8, hh); ctx.lineTo(-14, hh + 10); ctx.lineTo(4, hh + 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    drawTracks('#475569', '#facc15');
+    // Thân trắng bạc viền vàng
+    ctx.fillStyle = '#f1f5f9'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-hw + 3, -hh + 4, w - 6, h - 8, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#facc15'; ctx.fillRect(-hw + 6, -3, w - 12, 6);
+    // Nòng vàng ánh kim
+    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(0, -4, barrelLen, 8, 3); ctx.fill(); ctx.stroke();
+    // Mũ kỵ sĩ bạc vàng
+    ctx.beginPath(); ctx.arc(-2, 0, 10.5, 0, Math.PI * 2); ctx.fillStyle = '#e2e8f0'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-2, 0, 5, 0, Math.PI * 2); ctx.fillStyle = '#38bdf8'; ctx.fill();
+
+  } else if (modelId === 'naruto') {
+    drawTracks('#1e293b', '#f97316');
+    // Thân cam đen Làng Lá
+    ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-hw + 3, -hh + 4, w - 6, h - 8, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(-hw + 4, -hh + 5, 9, h - 10);
+    // Nòng cam đen
+    ctx.fillStyle = '#ea580c'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(0, -4, barrelLen - 1, 8, 3); ctx.fill(); ctx.stroke();
+    // Tóc vàng + Băng trán thép Konoha
+    ctx.beginPath(); ctx.arc(-2, 0, 11, 0, Math.PI * 2); ctx.fillStyle = '#facc15'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.fillRect(-1, -8, 6, 16);
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.strokeRect(-1, -8, 6, 16);
+
+  } else if (modelId === 'goku') {
+    drawTracks('#1e3a8a', '#f97316');
+    // Giáp võ phục cam xanh
+    ctx.fillStyle = '#ea580c'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-hw + 3, -hh + 4, w - 6, h - 8, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1e40af'; ctx.fillRect(-4, -hh + 5, 7, h - 10);
+    // Nòng xanh năng lượng
+    ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(0, -4.5, barrelLen, 9, 3); ctx.fill(); ctx.stroke();
+    // Tóc vàng Super Saiyan dựng gai nhọn!
+    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2;
+      const rOuter = i % 2 === 0 ? 15 : 12;
+      const px = -2 + Math.cos(a) * rOuter, py = Math.sin(a) * rOuter;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      const aMid = ((i + 0.5) / 7) * Math.PI * 2;
+      ctx.lineTo(-2 + Math.cos(aMid) * 8, Math.sin(aMid) * 8);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  } else if (modelId === 'panda') {
+    drawTracks('#1e293b', '#22c55e');
+    // Thân trắng xanh tre
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-hw + 3, -hh + 4, w - 6, h - 8, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#16a34a'; ctx.fillRect(-hw + 4, -3, w - 8, 6);
+    // Nòng ống tre xanh!
+    ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(0, -4.5, barrelLen - 1, 9, 3); ctx.fill(); ctx.stroke();
+    // Hai tai đen gấu trúc + đầu trắng khoang mắt đen
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(-6, -10, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-6, 10, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-2, 0, 10.5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.ellipse(2, -4, 3, 2.2, 0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(2, 4, 3, 2.2, -0.3, 0, Math.PI * 2); ctx.fill();
+
+  } else if (modelId === 'mammoth') {
+    drawTracks('#334155', '#93c5fd');
+    // Hai chiếc ngà voi trắng cong vút phía trước mũi!
+    ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(hw - 3, -9); ctx.quadraticCurveTo(hw + 14, -14, hw + 16, -4); ctx.lineTo(hw - 3, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(hw - 3, 9); ctx.quadraticCurveTo(hw + 14, 14, hw + 16, 4); ctx.lineTo(hw - 3, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Thân giáp nặng màu xám băng
+    ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.roundRect(-hw + 2, -hh + 3, w - 4, h - 6, 6); ctx.fill(); ctx.stroke();
+    // Nòng trọng pháo to
+    ctx.fillStyle = '#93c5fd'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.roundRect(0, -5.5, barrelLen + 1, 11, 3); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-2, 0, 12, 0, Math.PI * 2); ctx.fillStyle = '#475569'; ctx.fill(); ctx.stroke();
+
+  } else if (modelId === 'ghostrider') {
+    // Ngọn lửa bập bùng quanh đuôi xe
+    const fl = 4 + Math.sin(Date.now() / 80) * 3;
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath(); ctx.arc(-hw - 3, 0, 8 + fl * 0.4, 0, Math.PI * 2); ctx.fill();
+    drawTracks('#18181b', '#f97316');
+    // Thân đen viền lửa cam
+    ctx.fillStyle = '#18181b'; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-hw + 3, -hh + 4, w - 6, h - 8, 6); ctx.fill(); ctx.stroke();
+    // Nòng lửa rực
+    ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(0, -4.5, barrelLen, 9, 3); ctx.fill(); ctx.stroke();
+    // Đầu lâu trắng trên tháp pháo!
+    ctx.beginPath(); ctx.arc(-2, 0, 10.5, 0, Math.PI * 2); ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.8; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath(); ctx.arc(2, -3.5, 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(2, 3.5, 2.4, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+// ==========================================
+// 8. KIỂM TRA VỊ TRÍ AN TOÀN (CHỐNG KẸT TƯỜNG)
 // ==========================================
 function circleIntersectsRect(cx, cy, r, rect) {
   const nx = Math.max(rect.x, Math.min(cx, rect.x + rect.w));
@@ -674,35 +731,22 @@ function circleIntersectsRect(cx, cy, r, rect) {
 }
 
 function isPositionSafe(x, y, radius, walls, crates = [], otherTanks = [], minTankDist = 52, playerTank = null, minPlayerDist = 175) {
-  if (x - radius < 18 || x + radius > CANVAS_W - 18 || y - radius < 18 || y + radius > CANVAS_H - 18) {
-    return false;
-  }
-  for (const w of walls) {
-    if (circleIntersectsRect(x, y, radius + 6, w)) return false;
-  }
+  if (x - radius < 18 || x + radius > CANVAS_W - 18 || y - radius < 18 || y + radius > CANVAS_H - 18) return false;
+  for (const w of walls) if (circleIntersectsRect(x, y, radius + 6, w)) return false;
   for (const c of crates) {
-    if (c.hp > 0 && circleIntersectsRect(x, y, radius + 6, { x: c.x - c.size / 2, y: c.y - c.size / 2, w: c.size, h: c.size })) {
-      return false;
-    }
+    if (c.hp > 0 && circleIntersectsRect(x, y, radius + 6, { x: c.x - c.size / 2, y: c.y - c.size / 2, w: c.size, h: c.size })) return false;
   }
-  if (playerTank && Math.hypot(x - playerTank.x, y - playerTank.y) < minPlayerDist) {
-    return false;
-  }
-  for (const t of otherTanks) {
-    if (t && Math.hypot(x - t.x, y - t.y) < minTankDist) return false;
-  }
+  if (playerTank && Math.hypot(x - playerTank.x, y - playerTank.y) < minPlayerDist) return false;
+  for (const t of otherTanks) if (t && Math.hypot(x - t.x, y - t.y) < minTankDist) return false;
   return true;
 }
 
 function findSafeSpawn(preferredPoints, radius, walls, crates, existingTanks, playerTank) {
-  // 1. Ưu tiên thử các điểm spawn đẹp của map
   for (const sp of preferredPoints) {
     if (isPositionSafe(sp.x, sp.y, radius, walls, crates, existingTanks, 56, playerTank, 190)) {
       return { x: sp.x, y: sp.y, angle: sp.angle };
     }
   }
-
-  // 2. Quét lưới tìm vị trí hoàn toàn thoáng nếu các điểm ưu tiên đã có xe đứng
   const candidates = [];
   for (let gx = 55; gx <= CANVAS_W - 55; gx += 45) {
     for (let gy = 55; gy <= CANVAS_H - 55; gy += 45) {
@@ -713,65 +757,72 @@ function findSafeSpawn(preferredPoints, radius, walls, crates, existingTanks, pl
     }
   }
   if (candidates.length > 0) {
-    // Chọn điểm cách xa người chơi vừa phải để công bằng
     candidates.sort((a, b) => b.distP - a.distP);
     const pick = candidates[Math.floor(Math.random() * Math.min(8, candidates.length))];
     const ang = playerTank ? Math.atan2(playerTank.y - pick.y, playerTank.x - pick.x) : Math.PI;
     return { x: pick.x, y: pick.y, angle: ang };
   }
-
-  // Fallback cuối nới lỏng khoảng cách người chơi
   for (let gx = 55; gx <= CANVAS_W - 55; gx += 40) {
     for (let gy = 55; gy <= CANVAS_H - 55; gy += 40) {
-      if (isPositionSafe(gx, gy, radius, walls, crates, existingTanks, 42, playerTank, 90)) {
-        return { x: gx, y: gy, angle: Math.PI };
-      }
+      if (isPositionSafe(gx, gy, radius, walls, crates, existingTanks, 42, playerTank, 90)) return { x: gx, y: gy, angle: Math.PI };
     }
   }
   return { x: CANVAS_W - 85, y: CANVAS_H / 2, angle: Math.PI };
 }
 
 // ==========================================
-// 6. LỚP XE TANK (VẬT LÝ TRƯỢT TƯỜNG & BOT AI THÔNG MINH)
+// 9. LỚP XE TANK (THƯỜNG & BANGBANG)
 // ==========================================
 class Tank {
-  constructor(x, y, angle, isEnemy = false, colorScheme = TANK_COLORS.player, archetypeKey = 'standard') {
-    this.x = x;
-    this.y = y;
-    this.angle = angle;
+  constructor(x, y, angle, isEnemy = false, colorScheme = TANK_COLORS.player, archetypeKey = 'standard', bangbangId = null) {
+    this.x = x; this.y = y; this.angle = angle;
     this.isEnemy = isEnemy;
     this.color = colorScheme;
+    this.bangbangId = bangbangId; // Nếu có -> render theo mẫu BangBang!
     this.archetypeKey = archetypeKey;
-    const arch = BOT_ARCHETYPES[archetypeKey] || BOT_ARCHETYPES.standard;
 
-    this.radius = isEnemy ? arch.radius : 16;
-    this.width = this.radius * 2.1;
-    this.height = this.radius * 1.6;
-    this.barrelLen = isEnemy ? arch.barrelLen : 23;
+    if (bangbangId && BANGBANG_TANKS[bangbangId]) {
+      const bb = BANGBANG_TANKS[bangbangId];
+      this.radius = bangbangId === 'mammoth' ? 18 : 16;
+      this.width = this.radius * 2.15;
+      this.height = this.radius * 1.65;
+      this.barrelLen = 24;
+      this.hp = bb.hp;
+      this.maxHp = bb.hp;
+      this.baseMaxSpeed = (isEnemy ? 2.15 : 2.7) * bb.speedMul;
+      this.bulletSpeed = bb.speed;
+      this.baseReloadCooldown = isEnemy ? 68 : 26;
+    } else {
+      const arch = BOT_ARCHETYPES[archetypeKey] || BOT_ARCHETYPES.standard;
+      this.radius = isEnemy ? arch.radius : 16;
+      this.width = this.radius * 2.1;
+      this.height = this.radius * 1.6;
+      this.barrelLen = isEnemy ? arch.barrelLen : 23;
+      this.hp = isEnemy ? arch.hp : 1;
+      this.maxHp = this.hp;
+      this.baseMaxSpeed = isEnemy ? 2.15 * arch.speedMul : 2.75;
+      this.bulletSpeed = isEnemy ? arch.bulletSpeed : 5.1;
+      this.baseReloadCooldown = isEnemy ? Math.round(72 * arch.reloadMul) : 28;
+    }
 
-    this.hp = isEnemy ? arch.hp : 1;
-    this.maxHp = this.hp;
-
-    this.vx = 0;
-    this.vy = 0;
-    this.speed = 0;
-    this.baseMaxSpeed = isEnemy ? 2.15 * arch.speedMul : 2.75;
+    this.vx = 0; this.vy = 0; this.speed = 0;
     this.turnSpeed = isEnemy && archetypeKey === 'scout' ? 0.068 : 0.058;
-    this.reloadTimer = isEnemy ? 35 + Math.floor(Math.random() * 35) : 0; // Cho bot đợi 0.6s lúc mới vào game rồi mới bắn
-    this.baseReloadCooldown = isEnemy ? Math.round(72 * arch.reloadMul) : 28;
-    this.bulletSpeed = isEnemy ? arch.bulletSpeed : 5.1;
+    this.reloadTimer = isEnemy ? 35 + Math.floor(Math.random() * 35) : 0;
 
     this.weapon = WEAPON_TYPES.CANNON;
     this.ammoLeft = Infinity;
     this.hasShield = false;
     this.turboTimer = 0;
+    this.slowTimer = 0; // Bị làm chậm bởi tơ nhện Spider-Man
     this.dashCooldown = 0;
+    this.dashMaxCooldown = 190;
     this.dashTimer = 0;
+    this.skillCooldown = 0;
+    this.skillMaxCooldown = 330; // ~5.5 giây chiêu cuối BangBang
 
     this.alive = true;
     this.hasFlag = false;
 
-    // AI navigation & anti-stuck state
     this.aiTargetAngle = angle;
     this.aiTimer = 0;
     this.aiShootReady = false;
@@ -785,6 +836,7 @@ class Tank {
     let m = this.baseMaxSpeed;
     if (this.turboTimer > 0) m *= 1.45;
     if (this.dashTimer > 0) m *= 2.2;
+    if (this.slowTimer > 0) m *= 0.55;
     return m;
   }
 
@@ -792,14 +844,74 @@ class Tank {
     return this.turboTimer > 0 ? Math.max(10, Math.round(this.baseReloadCooldown * 0.45)) : this.baseReloadCooldown;
   }
 
+  triggerSecondaryAction() {
+    if (!this.alive) return;
+    if (this.bangbangId) {
+      this.triggerBangBangSkill();
+    } else {
+      this.triggerDash();
+    }
+  }
+
   triggerDash() {
     if (this.dashCooldown > 0 || !this.alive) return;
     this.dashTimer = 14;
-    this.dashCooldown = 190; // ~3.2s
+    this.dashCooldown = this.dashMaxCooldown;
     playSound('dash');
     triggerHaptic(30);
     createSparks(this.x, this.y, 10);
-    addFloatingText(this.x, this.y - 22, '⚡ LƯỚT!', '#facc15');
+    if (!this.isEnemy) addFloatingText(this.x, this.y - 22, '⚡ LƯỚT!', '#facc15');
+  }
+
+  triggerBangBangSkill() {
+    if (this.skillCooldown > 0 || !this.alive || !this.bangbangId) return;
+    const bb = BANGBANG_TANKS[this.bangbangId];
+    this.skillCooldown = this.skillMaxCooldown;
+    playSound('skill');
+    triggerHaptic(65);
+    Game.screenShake = Math.max(Game.screenShake, 6);
+    addFloatingText(this.x, this.y - 26, `✨ ${bb.skillName.toUpperCase()}!`, '#facc15');
+
+    const bx = this.x + Math.cos(this.angle) * (this.barrelLen + 4);
+    const by = this.y + Math.sin(this.angle) * (this.barrelLen + 4);
+
+    if (this.bangbangId === 'gundam') {
+      for (let i = -2; i <= 2; i++) {
+        Game.bullets.push(new Bullet(bx, by, this.angle + i * 0.16, this, 6.4, 'beam_wave'));
+      }
+    } else if (this.bangbangId === 'ironman') {
+      Game.lasers.push(new LaserBeam(bx, by, this.angle, this, '#38bdf8'));
+    } else if (this.bangbangId === 'chopper') {
+      this.hasShield = true;
+      for (let i = 0; i < 8; i++) {
+        Game.bullets.push(new Bullet(this.x, this.y, this.angle + (i * Math.PI) / 4, this, 5.2, 'sakura'));
+      }
+    } else if (this.bangbangId === 'spiderman') {
+      for (let i = -1; i <= 1; i++) {
+        Game.bullets.push(new Bullet(bx, by, this.angle + i * 0.22, this, 6.2, 'web_big'));
+      }
+    } else if (this.bangbangId === 'pegasus') {
+      for (let i = -1; i <= 1; i++) {
+        Game.missiles.push(new HomingMissile(bx, by, this.angle + i * 0.25, this, '#facc15'));
+      }
+    } else if (this.bangbangId === 'naruto') {
+      Game.bullets.push(new Bullet(bx, by, this.angle, this, 6.2, 'rasengan'));
+    } else if (this.bangbangId === 'goku') {
+      Game.lasers.push(new LaserBeam(bx, by, this.angle, this, '#facc15'));
+    } else if (this.bangbangId === 'panda') {
+      this.turboTimer = 240;
+      for (let i = 0; i < 6; i++) {
+        Game.bullets.push(new Bullet(this.x, this.y, this.angle + (i * Math.PI) / 3, this, 5.6, 'bamboo'));
+      }
+    } else if (this.bangbangId === 'mammoth') {
+      this.dashTimer = 14;
+      Game.bullets.push(new Bullet(bx, by, this.angle, this, 5.6, 'mammoth_mega'));
+    } else if (this.bangbangId === 'ghostrider') {
+      this.turboTimer = 220;
+      for (let i = 0; i < 6; i++) {
+        Game.bullets.push(new Bullet(this.x, this.y, this.angle + (i * Math.PI) / 3, this, 5.8, 'hellfire'));
+      }
+    }
   }
 
   equipWeapon(weaponType) {
@@ -807,7 +919,7 @@ class Tank {
       this.hasShield = true;
       if (!this.isEnemy) addFloatingText(this.x, this.y - 24, '🛡️ KHIÊN!', '#38bdf8');
     } else if (weaponType === WEAPON_TYPES.TURBO) {
-      this.turboTimer = 420; // 7 giây
+      this.turboTimer = 420;
       if (!this.isEnemy) addFloatingText(this.x, this.y - 24, '⏩ SIÊU TỐC!', '#facc15');
     } else {
       this.weapon = weaponType;
@@ -821,17 +933,13 @@ class Tank {
   getBlockingRects(walls, crates) {
     const rects = [...walls];
     for (const c of crates) {
-      if (c.hp > 0) {
-        rects.push({ x: c.x - c.size / 2, y: c.y - c.size / 2, w: c.size, h: c.size });
-      }
+      if (c.hp > 0) rects.push({ x: c.x - c.size / 2, y: c.y - c.size / 2, w: c.size, h: c.size });
     }
     return rects;
   }
 
   checkCollisionAt(x, y, blockingRects) {
-    for (const r of blockingRects) {
-      if (circleIntersectsRect(x, y, this.radius + 1.5, r)) return true;
-    }
+    for (const r of blockingRects) if (circleIntersectsRect(x, y, this.radius + 1.5, r)) return true;
     return false;
   }
 
@@ -839,8 +947,7 @@ class Tank {
     for (const r of blockingRects) {
       const nx = Math.max(r.x, Math.min(this.x, r.x + r.w));
       const ny = Math.max(r.y, Math.min(this.y, r.y + r.h));
-      const dx = this.x - nx;
-      const dy = this.y - ny;
+      const dx = this.x - nx, dy = this.y - ny;
       const dist = Math.hypot(dx, dy);
       const minD = this.radius + 2;
       if (dist < minD) {
@@ -848,11 +955,8 @@ class Tank {
           this.x += (dx / dist) * (minD - dist);
           this.y += (dy / dist) * (minD - dist);
         } else {
-          // Trường hợp hiếm ở đúng tâm rect: đẩy ra mép gần nhất
-          const dL = Math.abs(this.x - r.x);
-          const dR = Math.abs(r.x + r.w - this.x);
-          const dT = Math.abs(this.y - r.y);
-          const dB = Math.abs(r.y + r.h - this.y);
+          const dL = Math.abs(this.x - r.x), dR = Math.abs(r.x + r.w - this.x);
+          const dT = Math.abs(this.y - r.y), dB = Math.abs(r.y + r.h - this.y);
           const m = Math.min(dL, dR, dT, dB);
           if (m === dL) this.x = r.x - minD;
           else if (m === dR) this.x = r.x + r.w + minD;
@@ -867,44 +971,32 @@ class Tank {
     if (!this.alive) return;
     if (this.reloadTimer > 0) this.reloadTimer--;
     if (this.turboTimer > 0) this.turboTimer--;
+    if (this.slowTimer > 0) this.slowTimer--;
     if (this.dashTimer > 0) this.dashTimer--;
     if (this.dashCooldown > 0) this.dashCooldown--;
+    if (this.skillCooldown > 0) this.skillCooldown--;
 
     const blockingRects = this.getBlockingRects(walls, crates);
+    if (this.isEnemy) this.updateAI(walls, blockingRects);
 
-    if (this.isEnemy) {
-      this.updateAI(walls, blockingRects);
-    }
-
-    // Vật lý trượt băng nhẹ trên map Băng giá
     const targetVx = Math.cos(this.angle) * this.speed;
     const targetVy = Math.sin(this.angle) * this.speed;
-    const isIce = Game.selectedMap.slippery;
-    const accel = isIce ? 0.14 : 0.65;
+    const accel = Game.selectedMap.slippery ? 0.14 : 0.65;
     this.vx += (targetVx - this.vx) * accel;
     this.vy += (targetVy - this.vy) * accel;
 
     if (Math.hypot(this.vx, this.vy) > 0.08) {
-      // Tách X và Y để xe trượt mượt dọc theo tường khi chạm góc!
       const nextX = this.x + this.vx;
-      if (!this.checkCollisionAt(nextX, this.y, blockingRects)) {
-        this.x = nextX;
-      } else {
-        this.vx = 0;
-      }
+      if (!this.checkCollisionAt(nextX, this.y, blockingRects)) this.x = nextX;
+      else this.vx = 0;
 
       const nextY = this.y + this.vy;
-      if (!this.checkCollisionAt(this.x, nextY, blockingRects)) {
-        this.y = nextY;
-      } else {
-        this.vy = 0;
-      }
+      if (!this.checkCollisionAt(this.x, nextY, blockingRects)) this.y = nextY;
+      else this.vy = 0;
     }
 
-    // Đảm bảo không bao giờ kẹt vào mép tường
     this.resolveWallOverlap(blockingRects);
 
-    // Lưu vết bánh xích
     if (Math.hypot(this.vx, this.vy) > 0.6 && Math.random() < 0.35) {
       const ox = Math.cos(this.angle + Math.PI / 2) * (this.height * 0.36);
       const oy = Math.sin(this.angle + Math.PI / 2) * (this.height * 0.36);
@@ -918,105 +1010,72 @@ class Tank {
   castRayDistance(angle, maxDist, blockingRects) {
     const step = 12;
     for (let d = step; d <= maxDist; d += step) {
-      const rx = this.x + Math.cos(angle) * d;
-      const ry = this.y + Math.sin(angle) * d;
+      const rx = this.x + Math.cos(angle) * d, ry = this.y + Math.sin(angle) * d;
       for (const r of blockingRects) {
-        if (rx >= r.x - 4 && rx <= r.x + r.w + 4 && ry >= r.y - 4 && ry <= r.y + r.h + 4) {
-          return d;
-        }
+        if (rx >= r.x - 4 && rx <= r.x + r.w + 4 && ry >= r.y - 4 && ry <= r.y + r.h + 4) return d;
       }
     }
     return maxDist;
   }
 
   findClearestAngle(blockingRects, preferredAngle) {
-    let bestAngle = preferredAngle;
-    let bestScore = -1;
+    let bestAngle = preferredAngle, bestScore = -1;
     for (let i = 0; i < 8; i++) {
       const a = (i * Math.PI) / 4;
       const dist = this.castRayDistance(a, 130, blockingRects);
-      // Ưu tiên hướng thoáng và gần với hướng mục tiêu
       let diff = Math.abs(a - preferredAngle);
       while (diff > Math.PI) diff = Math.PI * 2 - diff;
       const score = dist - diff * 18;
-      if (score > bestScore) {
-        bestScore = score;
-        bestAngle = a;
-      }
+      if (score > bestScore) { bestScore = score; bestAngle = a; }
     }
     return bestAngle;
   }
 
   updateAI(walls, blockingRects) {
     const target = Game.player;
-    if (!target || !target.alive) {
-      this.speed = 0;
-      return;
-    }
+    if (!target || !target.alive) { this.speed = 0; return; }
 
-    // Kiểm tra chống kẹt thông minh (Anti-Stuck Monitor)
     this.stuckFrames++;
     if (this.stuckFrames >= 24) {
       const moved = Math.hypot(this.x - this.lastCheckX, this.y - this.lastCheckY);
-      this.lastCheckX = this.x;
-      this.lastCheckY = this.y;
-      this.stuckFrames = 0;
+      this.lastCheckX = this.x; this.lastCheckY = this.y; this.stuckFrames = 0;
       if (moved < 6 && this.aiReverseTimer <= 0) {
         this.aiReverseTimer = 18;
         const aimToPlayer = Math.atan2(target.y - this.y, target.x - this.x);
         this.aiTargetAngle = this.findClearestAngle(blockingRects, aimToPlayer + (Math.random() > 0.5 ? 1.4 : -1.4));
       }
     }
-
     if (this.aiReverseTimer > 0) {
-      this.aiReverseTimer--;
-      this.speed = -this.maxSpeed * 0.7;
-      this.angle += this.turnSpeed * 1.1;
-      return;
+      this.aiReverseTimer--; this.speed = -this.maxSpeed * 0.7; this.angle += this.turnSpeed * 1.1; return;
     }
 
     this.aiTimer--;
-
-    // Chọn mục tiêu di chuyển (Flag / Powerup / Player)
-    let goalX = target.x;
-    let goalY = target.y;
-    if (Game.mode === 'capture_flag' && Game.flag && Game.flag.carrier === target) {
-      goalX = target.x;
-      goalY = target.y;
-    } else if (Game.powerups.length > 0 && Math.hypot(Game.powerups[0].x - this.x, Game.powerups[0].y - this.y) < 220) {
-      goalX = Game.powerups[0].x;
-      goalY = Game.powerups[0].y;
+    let goalX = target.x, goalY = target.y;
+    if (Game.powerups.length > 0 && Math.hypot(Game.powerups[0].x - this.x, Game.powerups[0].y - this.y) < 220) {
+      goalX = Game.powerups[0].x; goalY = Game.powerups[0].y;
     }
 
-    const dx = goalX - this.x;
-    const dy = goalY - this.y;
+    const dx = goalX - this.x, dy = goalY - this.y;
     const distToPlayer = Math.hypot(target.x - this.x, target.y - this.y);
     const angleToPlayer = Math.atan2(target.y - this.y, target.x - this.x);
     const hasClear = this.hasLineOfSight(this.x, this.y, target.x, target.y, walls);
 
-    // 3 tia cảm biến né tường phía trước (Whisker Sensors)
     const frontClear = this.castRayDistance(this.angle, 56, blockingRects);
     const leftClear = this.castRayDistance(this.angle - 0.55, 68, blockingRects);
     const rightClear = this.castRayDistance(this.angle + 0.55, 68, blockingRects);
 
     if (this.aiTimer <= 0) {
       this.aiTimer = Game.botDifficulty === 'hard' ? 14 : 24;
-
       if (hasClear && distToPlayer < 480) {
         this.aiTargetAngle = angleToPlayer;
         this.aiShootReady = true;
       } else {
         this.aiShootReady = false;
         const desired = Math.atan2(dy, dx);
-        if (frontClear < 50) {
-          this.aiTargetAngle = leftClear > rightClear ? this.angle - 1.15 : this.angle + 1.15;
-        } else {
-          this.aiTargetAngle = this.findClearestAngle(blockingRects, desired);
-        }
+        if (frontClear < 50) this.aiTargetAngle = leftClear > rightClear ? this.angle - 1.15 : this.angle + 1.15;
+        else this.aiTargetAngle = this.findClearestAngle(blockingRects, desired);
       }
     }
-
-    // Né vật cản khẩn cấp nếu tường ngay trước mũi
     if (frontClear < 36 && !this.aiShootReady) {
       this.aiTargetAngle = leftClear > rightClear ? this.angle - 1.2 : this.angle + 1.2;
     }
@@ -1024,34 +1083,27 @@ class Tank {
     let angleDiff = this.aiTargetAngle - this.angle;
     while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
     while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+    if (Math.abs(angleDiff) > 0.08) this.angle += Math.sign(angleDiff) * this.turnSpeed;
 
-    if (Math.abs(angleDiff) > 0.08) {
-      this.angle += Math.sign(angleDiff) * this.turnSpeed;
-    }
+    if (this.aiShootReady && distToPlayer < 210) this.speed = this.maxSpeed * 0.35;
+    else if (frontClear < 32) this.speed = this.maxSpeed * 0.25;
+    else this.speed = this.maxSpeed * (Math.abs(angleDiff) < 0.7 ? 0.9 : 0.45);
 
-    if (this.aiShootReady && distToPlayer < 210) {
-      this.speed = this.maxSpeed * 0.35; // Giữ khoảng cách đứng ngắm
-    } else if (frontClear < 32) {
-      this.speed = this.maxSpeed * 0.25;
-    } else {
-      this.speed = this.maxSpeed * (Math.abs(angleDiff) < 0.7 ? 0.9 : 0.45);
-    }
-
-    // Bắn khi ngắm chuẩn hoặc ở độ khó cao bắn đạn nảy thử
-    const fireTolerance = Game.botDifficulty === 'hard' ? 0.18 : 0.28;
-    if (this.aiShootReady && Math.abs(angleDiff) < fireTolerance && this.reloadTimer <= 0) {
-      this.shoot();
+    const fireTol = Game.botDifficulty === 'hard' ? 0.18 : 0.28;
+    if (this.aiShootReady && Math.abs(angleDiff) < fireTol) {
+      if (this.bangbangId && this.skillCooldown <= 0 && Math.random() < 0.25) {
+        this.triggerBangBangSkill();
+      } else if (this.reloadTimer <= 0) {
+        this.shoot();
+      }
     }
   }
 
   hasLineOfSight(x1, y1, x2, y2, walls) {
     const steps = 16;
     for (let i = 1; i < steps; i++) {
-      const cx = x1 + (x2 - x1) * (i / steps);
-      const cy = y1 + (y2 - y1) * (i / steps);
-      for (const w of walls) {
-        if (cx >= w.x && cx <= w.x + w.w && cy >= w.y && cy <= w.y + w.h) return false;
-      }
+      const cx = x1 + (x2 - x1) * (i / steps), cy = y1 + (y2 - y1) * (i / steps);
+      for (const w of walls) if (cx >= w.x && cx <= w.x + w.w && cy >= w.y && cy <= w.y + w.h) return false;
     }
     return true;
   }
@@ -1062,56 +1114,41 @@ class Tank {
     const bx = this.x + Math.cos(this.angle) * (this.barrelLen + 2);
     const by = this.y + Math.sin(this.angle) * (this.barrelLen + 2);
 
+    const bbStyle = this.bangbangId ? BANGBANG_TANKS[this.bangbangId]?.shotStyle : 'normal';
+
     if (this.weapon === WEAPON_TYPES.MISSILE) {
       Game.missiles.push(new HomingMissile(bx, by, this.angle, this));
-      playSound('missile');
-      triggerHaptic(55);
-      Game.screenShake = 5;
-      this.consumeAmmo();
+      playSound('missile'); triggerHaptic(55); Game.screenShake = 5; this.consumeAmmo();
     } else if (this.weapon === WEAPON_TYPES.LASER) {
       Game.lasers.push(new LaserBeam(bx, by, this.angle, this));
-      playSound('laser');
-      triggerHaptic(75);
-      Game.screenShake = 8;
-      this.consumeAmmo();
+      playSound('laser'); triggerHaptic(75); Game.screenShake = 8; this.consumeAmmo();
     } else if (this.weapon === WEAPON_TYPES.SHOTGUN) {
       for (let i = -2; i <= 2; i++) {
-        Game.bullets.push(new Bullet(bx, by, this.angle + i * 0.14, this, this.bulletSpeed));
+        Game.bullets.push(new Bullet(bx, by, this.angle + i * 0.14, this, this.bulletSpeed, bbStyle));
       }
-      playSound('fire');
-      triggerHaptic(45);
-      Game.screenShake = 6;
-      this.consumeAmmo();
+      playSound('fire'); triggerHaptic(45); Game.screenShake = 6; this.consumeAmmo();
     } else if (this.weapon === WEAPON_TYPES.MINE) {
       const mx = this.x - Math.cos(this.angle) * (this.radius + 8);
       const my = this.y - Math.sin(this.angle) * (this.radius + 8);
       Game.mines.push(new ProximityMine(mx, my, this));
-      playSound('powerup');
-      triggerHaptic(35);
-      this.consumeAmmo();
-      return;
+      playSound('powerup'); triggerHaptic(35); this.consumeAmmo(); return;
     } else {
-      Game.bullets.push(new Bullet(bx, by, this.angle, this, this.bulletSpeed));
-      playSound('fire');
+      Game.bullets.push(new Bullet(bx, by, this.angle, this, this.bulletSpeed, bbStyle));
+      playSound(bbStyle === 'beam' || bbStyle === 'plasma' ? 'beam' : 'fire');
       triggerHaptic(28);
       if (this.weapon === WEAPON_TYPES.TURBO) this.consumeAmmo();
     }
-
-    createMuzzleFlash(bx, by, this.angle);
+    createMuzzleFlash(bx, by, this.angle, this.bangbangId ? BANGBANG_TANKS[this.bangbangId].shotColor : '#fb923c');
   }
 
   consumeAmmo() {
     this.ammoLeft--;
-    if (this.ammoLeft <= 0) {
-      this.weapon = WEAPON_TYPES.CANNON;
-      this.ammoLeft = Infinity;
-    }
+    if (this.ammoLeft <= 0) { this.weapon = WEAPON_TYPES.CANNON; this.ammoLeft = Infinity; }
     if (!this.isEnemy) updateWeaponHUD();
   }
 
   draw(ctx) {
     if (!this.alive) return;
-
     ctx.save();
     ctx.translate(this.x, this.y);
 
@@ -1119,460 +1156,352 @@ class Tank {
     ctx.save();
     ctx.rotate(this.angle);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-    ctx.beginPath();
-    ctx.roundRect(-this.width / 2 + 2, -this.height / 2 + 5, this.width, this.height, 8);
-    ctx.fill();
+    ctx.beginPath(); ctx.roundRect(-this.width / 2 + 2, -this.height / 2 + 5, this.width, this.height, 8); ctx.fill();
     ctx.restore();
 
     ctx.save();
     ctx.rotate(this.angle);
 
-    // Khiên bong bóng
     if (this.hasShield) {
-      ctx.beginPath();
-      ctx.arc(0, 0, this.radius + 10, 0, Math.PI * 2);
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 3.5;
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(-8, -8, 6, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, this.radius + 10, 0, Math.PI * 2);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.5; ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.fill(); ctx.stroke();
     }
-
-    // Hào quang Siêu Tốc
+    if (this.slowTimer > 0) {
+      ctx.beginPath(); ctx.arc(0, 0, this.radius + 6, 0, Math.PI * 2);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+    }
     if (this.turboTimer > 0) {
-      ctx.beginPath();
-      ctx.arc(0, 0, this.radius + 7, 0, Math.PI * 2);
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([6, 4]);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(0, 0, this.radius + 7, 0, Math.PI * 2);
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
     }
 
-    // Xích xe tăng hoạt hình
-    const trackH = 7.5;
-    const drawTrack = (oy) => {
-      ctx.fillStyle = this.color.track;
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 2.8;
-      ctx.beginPath();
-      ctx.roundRect(-this.width / 2 - 1, oy, this.width + 2, trackH, 3.5);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = this.color.trackWheel;
-      for (let wx = -this.width / 2 + 5; wx <= this.width / 2 - 5; wx += 8) {
-        ctx.beginPath();
-        ctx.arc(wx, oy + trackH / 2, 2.5, 0, Math.PI * 2);
-        ctx.fill();
+    if (this.bangbangId) {
+      drawBangBangModel(ctx, this.bangbangId, this.width, this.height, this.barrelLen);
+    } else {
+      const trackH = 7.5;
+      for (const oy of [-this.height / 2 - 1, this.height / 2 - trackH + 1]) {
+        ctx.fillStyle = this.color.track; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.roundRect(-this.width / 2 - 1, oy, this.width + 2, trackH, 3.5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = this.color.trackWheel;
+        for (let wx = -this.width / 2 + 5; wx <= this.width / 2 - 5; wx += 8) {
+          ctx.beginPath(); ctx.arc(wx, oy + trackH / 2, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
       }
-    };
-    drawTrack(-this.height / 2 - 1);
-    drawTrack(this.height / 2 - trackH + 1);
+      ctx.fillStyle = this.color.body; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.roundRect(-this.width / 2 + 3, -this.height / 2 + 4, this.width - 6, this.height - 8, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = this.color.bodyDark;
+      ctx.beginPath(); ctx.roundRect(-this.width / 2 + 3, 1.5, this.width - 6, this.height / 2 - 5.5, [0, 0, 6, 6]); ctx.fill();
+      ctx.fillStyle = this.color.highlight;
+      ctx.beginPath(); ctx.roundRect(-this.width / 2 + 6, -this.height / 2 + 6, this.width - 12, 3.5, 2); ctx.fill();
 
-    // Thân xe tăng bo tròn
-    ctx.fillStyle = this.color.body;
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 3.2;
-    ctx.beginPath();
-    ctx.roundRect(-this.width / 2 + 3, -this.height / 2 + 4, this.width - 6, this.height - 8, 6);
-    ctx.fill();
-    ctx.stroke();
+      const barrelW = this.archetypeKey === 'sniper' ? 7 : 9;
+      ctx.fillStyle = this.color.turret; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.roundRect(0, -barrelW / 2, this.barrelLen, barrelW, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = this.color.turretDark;
+      ctx.beginPath(); ctx.roundRect(this.barrelLen - 4, -barrelW / 2 - 1.5, 5, barrelW + 3, 2); ctx.fill(); ctx.stroke();
 
-    // Shading & Highlight
-    ctx.fillStyle = this.color.bodyDark;
-    ctx.beginPath();
-    ctx.roundRect(-this.width / 2 + 3, 1.5, this.width - 6, this.height / 2 - 5.5, [0, 0, 6, 6]);
-    ctx.fill();
-
-    ctx.fillStyle = this.color.highlight;
-    ctx.beginPath();
-    ctx.roundRect(-this.width / 2 + 6, -this.height / 2 + 6, this.width - 12, 3.5, 2);
-    ctx.fill();
-
-    // Hoa văn đặc trưng theo chủng loại Bot
-    if (this.isEnemy && this.archetypeKey === 'scout') {
-      // Vạch sọc tốc độ trắng
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(-10, -2, 6, 4);
-    } else if (this.isEnemy && this.archetypeKey === 'heavy') {
-      // Tấm giáp vai dày ở mũi xe
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(this.width / 2 - 8, -this.height / 2 + 5, 5, this.height - 10);
+      const domeR = this.archetypeKey === 'heavy' ? 12.5 : 10.5;
+      ctx.beginPath(); ctx.arc(-2, 0, domeR, 0, Math.PI * 2); ctx.fillStyle = this.color.turret; ctx.lineWidth = 3.2; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-2, 0, domeR * 0.52, 0, Math.PI * 2); ctx.fillStyle = this.color.turretDark; ctx.lineWidth = 1.8; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-4.5, -2.5, 2.2, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fill();
     }
-
-    // Nòng pháo hoạt hình
-    const barrelW = this.archetypeKey === 'sniper' ? 7 : 9;
-    ctx.fillStyle = this.color.turret;
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2.8;
-    ctx.beginPath();
-    ctx.roundRect(0, -barrelW / 2, this.barrelLen, barrelW, 3);
-    ctx.fill();
-    ctx.stroke();
-
-    // Đầu nòng pháo
-    ctx.fillStyle = this.color.turretDark;
-    ctx.beginPath();
-    ctx.roundRect(this.barrelLen - 4, -barrelW / 2 - 1.5, 5, barrelW + 3, 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Tháp pháo tròn
-    const domeR = this.archetypeKey === 'heavy' ? 12.5 : 10.5;
-    ctx.beginPath();
-    ctx.arc(-2, 0, domeR, 0, Math.PI * 2);
-    ctx.fillStyle = this.color.turret;
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 3.2;
-    ctx.fill();
-    ctx.stroke();
-
-    // Nắp cửa hầm
-    ctx.beginPath();
-    ctx.arc(-2, 0, domeR * 0.52, 0, Math.PI * 2);
-    ctx.fillStyle = this.color.turretDark;
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 1.8;
-    ctx.fill();
-    ctx.stroke();
-
-    // Mắt sáng hoạt hình
-    ctx.beginPath();
-    ctx.arc(-4.5, -2.5, 2.2, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-    ctx.fill();
-
     ctx.restore();
 
-    // Hiển thị thanh máu mini cho Bot Giáp Nặng (2 HP) hoặc Cờ CTF không xoay theo xe
-    if (this.isEnemy && this.maxHp > 1) {
-      const barW = 28;
+    // Thanh máu cho cả Người (BangBang 2HP+) & Bot (2HP+)
+    if (this.maxHp > 1) {
+      const barW = 30;
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(-barW / 2 - 1, -this.radius - 13, barW + 2, 6);
       for (let h = 0; h < this.maxHp; h++) {
-        ctx.fillStyle = h < this.hp ? '#facc15' : '#475569';
+        ctx.fillStyle = h < this.hp ? (this.isEnemy ? '#facc15' : '#38bdf8') : '#475569';
         ctx.fillRect(-barW / 2 + h * (barW / this.maxHp), -this.radius - 12, barW / this.maxHp - 1, 4);
       }
     }
 
     if (this.hasFlag) {
-      ctx.font = '20px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('🚩', 0, -this.radius - 10);
+      ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🚩', 0, -this.radius - 16);
     }
-
     ctx.restore();
   }
 }
 
 // ==========================================
-// 7. VẬT THỂ TƯƠNG TÁC: THÙNG GỖ & THÙNG NỔ TNT
+// 10. THÙNG GỖ & THÙNG THUỐC NỔ TNT
 // ==========================================
 class DestructibleCrate {
   constructor(x, y, isExplosive = false) {
-    this.x = x;
-    this.y = y;
-    this.size = 28;
-    this.isExplosive = isExplosive;
-    this.hp = isExplosive ? 1 : 2;
+    this.x = x; this.y = y; this.size = 28; this.isExplosive = isExplosive; this.hp = isExplosive ? 1 : 2;
   }
-
   takeDamage() {
-    this.hp--;
-    createSparks(this.x, this.y, 8);
+    this.hp--; createSparks(this.x, this.y, 8);
     if (this.hp <= 0) {
       if (this.isExplosive) {
-        // Nổ TNT gây sát thương diện rộng!
-        createExplosion(this.x, this.y, 42);
-        playSound('explode');
-        triggerHaptic(110);
-        Game.screenShake = 14;
+        createExplosion(this.x, this.y, 42); playSound('explode'); triggerHaptic(110); Game.screenShake = 14;
         addFloatingText(this.x, this.y - 12, '💥 BÙM!', '#f97316');
-
-        const allTanks = [Game.player, ...Game.enemies];
-        for (const t of allTanks) {
-          if (t && t.alive && Math.hypot(t.x - this.x, t.y - this.y) < 88) {
-            damageTank(t);
-          }
+        for (const t of [Game.player, ...Game.enemies]) {
+          if (t && t.alive && Math.hypot(t.x - this.x, t.y - this.y) < 88) damageTank(t);
         }
       } else {
-        // Thùng gỗ vỡ -> có cơ hội rơi ra hòm vũ khí
-        createSparks(this.x, this.y, 14);
-        playSound('bounce');
+        createSparks(this.x, this.y, 14); playSound('impact');
         if (Math.random() < 0.65) {
           const types = [WEAPON_TYPES.MISSILE, WEAPON_TYPES.LASER, WEAPON_TYPES.SHOTGUN, WEAPON_TYPES.SHIELD, WEAPON_TYPES.TURBO, WEAPON_TYPES.MINE];
-          const type = types[Math.floor(Math.random() * types.length)];
-          Game.powerups.push(new PowerupBox(this.x, this.y, type));
+          Game.powerups.push(new PowerupBox(this.x, this.y, types[Math.floor(Math.random() * types.length)]));
         }
       }
       return true;
     }
     return false;
   }
-
   draw(ctx) {
     if (this.hp <= 0) return;
-    ctx.save();
-    ctx.translate(this.x, this.y);
-
-    // Đổ bóng
-    ctx.fillStyle = 'rgba(0,0,0,0.25)';
-    ctx.fillRect(-this.size / 2 + 3, -this.size / 2 + 4, this.size, this.size);
-
+    ctx.save(); ctx.translate(this.x, this.y);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(-this.size / 2 + 3, -this.size / 2 + 4, this.size, this.size);
     if (this.isExplosive) {
-      // Thùng TNT Đỏ hoạt hình
-      ctx.fillStyle = '#ef4444';
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 2.8;
-      ctx.beginPath();
-      ctx.roundRect(-this.size / 2, -this.size / 2, this.size, this.size, 5);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#fef08a';
-      ctx.fillRect(-this.size / 2 + 2, -6, this.size - 4, 12);
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 9px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('TNT', 0, 0.5);
+      ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.roundRect(-this.size / 2, -this.size / 2, this.size, this.size, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef08a'; ctx.fillRect(-this.size / 2 + 2, -6, this.size - 4, 12);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('TNT', 0, 0.5);
     } else {
-      // Thùng gỗ hoạt hình
-      ctx.fillStyle = this.hp === 2 ? '#d97706' : '#b45309';
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 2.8;
+      ctx.fillStyle = this.hp === 2 ? '#d97706' : '#b45309'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.roundRect(-this.size / 2, -this.size / 2, this.size, this.size, 4); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.roundRect(-this.size / 2, -this.size / 2, this.size, this.size, 4);
-      ctx.fill();
-      ctx.stroke();
-
-      // Thanh chéo thùng gỗ
-      ctx.strokeStyle = '#78350f';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(-this.size / 2 + 4, -this.size / 2 + 4);
-      ctx.lineTo(this.size / 2 - 4, this.size / 2 - 4);
-      ctx.moveTo(this.size / 2 - 4, -this.size / 2 + 4);
-      ctx.lineTo(-this.size / 2 + 4, this.size / 2 - 4);
-      ctx.stroke();
+      ctx.moveTo(-this.size / 2 + 4, -this.size / 2 + 4); ctx.lineTo(this.size / 2 - 4, this.size / 2 - 4);
+      ctx.moveTo(this.size / 2 - 4, -this.size / 2 + 4); ctx.lineTo(-this.size / 2 + 4, this.size / 2 - 4); ctx.stroke();
     }
     ctx.restore();
   }
 }
 
 // ==========================================
-// 8. ĐẠN, TÊN LỬA, LASER & MÌN
+// 11. ĐẠN & HIỆU ỨNG BẮN BANGBANG (NỔ NGAY KHI TRÚNG)
 // ==========================================
 class Bullet {
-  constructor(x, y, angle, owner, speed = 5.0) {
-    this.x = x;
-    this.y = y;
-    this.vx = Math.cos(angle) * speed;
-    this.vy = Math.sin(angle) * speed;
-    this.radius = 4.5;
+  constructor(x, y, angle, owner, speed = 5.0, style = 'normal') {
+    this.x = x; this.y = y; this.angle = angle;
+    this.vx = Math.cos(angle) * speed; this.vy = Math.sin(angle) * speed;
+    this.style = style;
+    this.radius = (style === 'rasengan' || style === 'mammoth_mega') ? 9.5 : (style === 'heavy_ice' ? 6.5 : 4.8);
     this.owner = owner;
     this.life = 340;
+    this.spin = 0;
+  }
+
+  onImpactEffects(hitTank = null) {
+    if (this.style === 'sakura') {
+      createExplosion(this.x, this.y, 14, ['#f472b6', '#fbcfe8', '#ffffff']);
+    } else if (this.style === 'web' || this.style === 'web_big') {
+      createExplosion(this.x, this.y, 12, ['#ffffff', '#e2e8f0', '#94a3b8']);
+      if (hitTank) hitTank.slowTimer = 95;
+    } else if (this.style === 'bamboo') {
+      createExplosion(this.x, this.y, 12, ['#22c55e', '#86efac', '#ffffff']);
+    } else if (this.style === 'rasengan') {
+      createExplosion(this.x, this.y, 26, ['#38bdf8', '#bae6fd', '#ffffff']);
+      Game.screenShake = Math.max(Game.screenShake, 7);
+    } else if (this.style === 'mammoth_mega') {
+      createExplosion(this.x, this.y, 28, ['#93c5fd', '#e0f2fe', '#38bdf8']);
+      Game.screenShake = Math.max(Game.screenShake, 9);
+    } else if (this.style === 'hellfire') {
+      createExplosion(this.x, this.y, 14, ['#f97316', '#facc15', '#18181b']);
+    } else if (this.style === 'beam' || this.style === 'beam_wave') {
+      createExplosion(this.x, this.y, 12, ['#f472b6', '#ffffff']);
+    } else {
+      createExplosion(this.x, this.y, 12);
+    }
   }
 
   update(walls, crates) {
     this.life--;
+    this.spin += 0.35;
     if (this.life <= 0) return false;
 
-    // Di chuyển 2 bước nhỏ mỗi frame để không bao giờ xuyên tường
     const steps = 2;
     for (let s = 0; s < steps; s++) {
       this.x += this.vx / steps;
       this.y += this.vy / steps;
 
-      // 1. Trúng thùng gỗ / TNT -> nổ ngay lập tức
       for (const c of crates) {
         if (c.hp > 0 && circleIntersectsRect(this.x, this.y, this.radius, { x: c.x - c.size / 2, y: c.y - c.size / 2, w: c.size, h: c.size })) {
-          createExplosion(this.x, this.y, 12);
+          this.onImpactEffects();
           c.takeDamage();
           return false;
         }
       }
 
-      // 2. Trúng tường thành -> nổ ngay lập tức, KHÔNG dội tường văng lại
       for (const w of walls) {
         if (circleIntersectsRect(this.x, this.y, this.radius, w)) {
-          createExplosion(this.x, this.y, 12);
+          this.onImpactEffects();
           playSound('impact');
           Game.screenShake = Math.max(Game.screenShake, 2.5);
           return false;
         }
       }
 
-      // 3. Trúng xe tăng -> nổ & gây sát thương ngay
-      if (!checkHitTank(this.x, this.y, this.radius, this.owner)) {
-        return false;
+      for (const t of [Game.player, ...Game.enemies]) {
+        if (!t || !t.alive || t === this.owner) continue;
+        if (Math.hypot(this.x - t.x, this.y - t.y) < t.radius + this.radius) {
+          this.onImpactEffects(t);
+          damageTank(t);
+          return false;
+        }
       }
     }
-
     return true;
   }
 
   draw(ctx) {
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-    ctx.fillStyle = '#facc15';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.fill();
-    ctx.stroke();
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    if (this.style === 'beam' || this.style === 'beam_wave') {
+      ctx.rotate(this.angle);
+      ctx.fillStyle = '#f472b6'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      if (this.style === 'beam_wave') {
+        ctx.beginPath(); ctx.arc(0, 0, 10, -1.1, 1.1); ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 5; ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.roundRect(-8, -3, 16, 6, 3); ctx.fill(); ctx.stroke();
+      }
+    } else if (this.style === 'plasma' || this.style === 'ki') {
+      ctx.fillStyle = this.style === 'plasma' ? '#38bdf8' : '#fde047';
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (this.style === 'sakura') {
+      ctx.rotate(this.spin);
+      ctx.fillStyle = '#f472b6'; ctx.strokeStyle = '#9d174d'; ctx.lineWidth = 1.5;
+      for (let i = 0; i < 5; i++) {
+        ctx.rotate((Math.PI * 2) / 5);
+        ctx.beginPath(); ctx.ellipse(4, 0, 3.5, 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    } else if (this.style === 'web' || this.style === 'web_big') {
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(0, 0, this.style === 'web_big' ? 7 : 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (this.style === 'star') {
+      ctx.rotate(this.spin);
+      ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const a1 = (i * 2 * Math.PI) / 5, a2 = a1 + Math.PI / 5;
+        ctx.lineTo(Math.cos(a1) * 7, Math.sin(a1) * 7);
+        ctx.lineTo(Math.cos(a2) * 3.2, Math.sin(a2) * 3.2);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (this.style === 'shuriken') {
+      ctx.rotate(this.spin);
+      ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.moveTo(0, -2); ctx.lineTo(8, 0); ctx.lineTo(0, 2);
+      }
+      ctx.fill(); ctx.stroke();
+    } else if (this.style === 'rasengan') {
+      ctx.rotate(this.spin);
+      ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 1.3); ctx.stroke();
+    } else if (this.style === 'bamboo') {
+      ctx.rotate(this.angle);
+      ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-7, -3, 14, 6, 2); ctx.fill(); ctx.stroke();
+    } else if (this.style === 'heavy_ice' || this.style === 'mammoth_mega') {
+      ctx.fillStyle = '#93c5fd'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, 0, this.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (this.style === 'hellfire') {
+      ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
   }
 }
 
 class HomingMissile {
-  constructor(x, y, angle, owner) {
-    this.x = x; this.y = y; this.angle = angle;
-    this.speed = 3.8; this.owner = owner; this.life = 240;
+  constructor(x, y, angle, owner, color = '#f43f5e') {
+    this.x = x; this.y = y; this.angle = angle; this.speed = 4.0; this.owner = owner; this.color = color; this.life = 240;
   }
-
   update(walls, crates) {
     this.life--;
     if (this.life <= 0) { createExplosion(this.x, this.y); return false; }
-
     const targets = (this.owner.isEnemy ? [Game.player] : Game.enemies).filter(t => t && t.alive);
     if (targets.length > 0) {
-      let nearest = targets[0];
-      let minD = Math.hypot(nearest.x - this.x, nearest.y - this.y);
-      for (const t of targets) {
-        const d = Math.hypot(t.x - this.x, t.y - this.y);
-        if (d < minD) { minD = d; nearest = t; }
-      }
+      let nearest = targets[0], minD = Math.hypot(nearest.x - this.x, nearest.y - this.y);
+      for (const t of targets) { const d = Math.hypot(t.x - this.x, t.y - this.y); if (d < minD) { minD = d; nearest = t; } }
       const targetAngle = Math.atan2(nearest.y - this.y, nearest.x - this.x);
       let diff = targetAngle - this.angle;
       while (diff < -Math.PI) diff += Math.PI * 2;
       while (diff > Math.PI) diff -= Math.PI * 2;
       this.angle += Math.sign(diff) * 0.06;
     }
-
     this.x += Math.cos(this.angle) * this.speed;
     this.y += Math.sin(this.angle) * this.speed;
-
     if (Math.random() < 0.7) {
-      Game.particles.push({
-        x: this.x - Math.cos(this.angle) * 10,
-        y: this.y - Math.sin(this.angle) * 10,
-        vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5,
-        size: 3.5 + Math.random() * 2, color: '#fb923c', life: 16
-      });
+      Game.particles.push({ x: this.x - Math.cos(this.angle) * 10, y: this.y - Math.sin(this.angle) * 10, vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5, size: 3.5, color: this.color, life: 15 });
     }
-
     for (const c of crates) {
       if (c.hp > 0 && circleIntersectsRect(this.x, this.y, 6, { x: c.x - c.size / 2, y: c.y - c.size / 2, w: c.size, h: c.size })) {
-        c.takeDamage();
-        createExplosion(this.x, this.y);
-        return false;
+        c.takeDamage(); createExplosion(this.x, this.y); return false;
       }
     }
     for (const w of walls) {
-      if (this.x >= w.x && this.x <= w.x + w.w && this.y >= w.y && this.y <= w.y + w.h) {
-        createExplosion(this.x, this.y); playSound('explode'); Game.screenShake = 6;
-        return false;
-      }
+      if (circleIntersectsRect(this.x, this.y, 5, w)) { createExplosion(this.x, this.y); playSound('explode'); Game.screenShake = 6; return false; }
     }
     return checkHitTank(this.x, this.y, 6, this.owner);
   }
-
   draw(ctx) {
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle);
-    ctx.fillStyle = '#f43f5e';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(-8, -4, 16, 8, 3);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#facc15';
-    ctx.beginPath();
-    ctx.moveTo(8, -4); ctx.lineTo(14, 0); ctx.lineTo(8, 4); ctx.fill();
+    ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.angle);
+    ctx.fillStyle = this.color; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-8, -4, 16, 8, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(8, -4); ctx.lineTo(14, 0); ctx.lineTo(8, 4); ctx.fill();
     ctx.restore();
   }
 }
 
 class LaserBeam {
-  constructor(x, y, angle, owner) {
+  constructor(x, y, angle, owner, color = '#38bdf8') {
     this.startX = x; this.startY = y;
-    this.endX = x + Math.cos(angle) * 1200;
-    this.endY = y + Math.sin(angle) * 1200;
-    this.owner = owner; this.life = 16;
-
+    this.endX = x + Math.cos(angle) * 1200; this.endY = y + Math.sin(angle) * 1200;
+    this.owner = owner; this.color = color; this.life = 18;
     for (const c of Game.crates) {
-      if (c.hp > 0 && distToSegment({ x: c.x, y: c.y }, { x: this.startX, y: this.startY }, { x: this.endX, y: this.endY }) < c.size * 0.6) {
-        c.takeDamage();
-      }
+      if (c.hp > 0 && distToSegment({ x: c.x, y: c.y }, { x: this.startX, y: this.startY }, { x: this.endX, y: this.endY }) < c.size * 0.6) c.takeDamage();
     }
-    const allTanks = [Game.player, ...Game.enemies];
-    for (const tank of allTanks) {
+    for (const tank of [Game.player, ...Game.enemies]) {
       if (!tank || !tank.alive || tank === this.owner) continue;
-      if (distToSegment({ x: tank.x, y: tank.y }, { x: this.startX, y: this.startY }, { x: this.endX, y: this.endY }) < tank.radius + 7) {
-        damageTank(tank);
-      }
+      if (distToSegment({ x: tank.x, y: tank.y }, { x: this.startX, y: this.startY }, { x: this.endX, y: this.endY }) < tank.radius + 9) damageTank(tank);
     }
   }
   update() { this.life--; return this.life > 0; }
   draw(ctx) {
     ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(this.startX, this.startY);
-    ctx.lineTo(this.endX, this.endY);
-    ctx.strokeStyle = `rgba(56, 189, 248, ${this.life / 16})`;
-    ctx.lineWidth = 9;
-    ctx.stroke();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(this.startX, this.startY); ctx.lineTo(this.endX, this.endY);
+    ctx.strokeStyle = this.color; ctx.globalAlpha = this.life / 18; ctx.lineWidth = 12; ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.stroke();
     ctx.restore();
   }
 }
 
 class ProximityMine {
-  constructor(x, y, owner) {
-    this.x = x; this.y = y; this.owner = owner; this.armTimer = 45;
-  }
+  constructor(x, y, owner) { this.x = x; this.y = y; this.owner = owner; this.armTimer = 45; }
   update() {
     if (this.armTimer > 0) { this.armTimer--; return true; }
-    const allTanks = [Game.player, ...Game.enemies];
-    for (const t of allTanks) {
+    for (const t of [Game.player, ...Game.enemies]) {
       if (!t || !t.alive) continue;
       if (t === this.owner && this.armTimer > -30) continue;
       if (Math.hypot(t.x - this.x, t.y - this.y) < t.radius + 12) {
-        createExplosion(this.x, this.y, 34);
-        playSound('explode');
-        Game.screenShake = 10;
-        damageTank(t);
-        return false;
+        createExplosion(this.x, this.y, 34); playSound('explode'); Game.screenShake = 10; damageTank(t); return false;
       }
     }
     if (this.armTimer > -40) this.armTimer--;
     return true;
   }
   draw(ctx) {
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.fillStyle = '#334155';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, 8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Đèn chớp báo mìn
+    ctx.save(); ctx.translate(this.x, this.y);
+    ctx.fillStyle = '#334155'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     const blink = Math.floor(Date.now() / 180) % 2 === 0;
     ctx.fillStyle = this.armTimer > 0 ? '#facc15' : (blink ? '#ef4444' : '#7f1d1d');
-    ctx.beginPath();
-    ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 }
@@ -1586,13 +1515,9 @@ function distToSegment(p, v, w) {
 }
 
 function checkHitTank(x, y, radius, ignoreOwner) {
-  const allTanks = [Game.player, ...Game.enemies];
-  for (const t of allTanks) {
+  for (const t of [Game.player, ...Game.enemies]) {
     if (!t || !t.alive || t === ignoreOwner) continue;
-    if (Math.hypot(x - t.x, y - t.y) < t.radius + radius) {
-      damageTank(t);
-      return false;
-    }
+    if (Math.hypot(x - t.x, y - t.y) < t.radius + radius) { damageTank(t); return false; }
   }
   return true;
 }
@@ -1600,87 +1525,51 @@ function checkHitTank(x, y, radius, ignoreOwner) {
 function damageTank(tank) {
   if (!tank.alive) return;
   if (tank.hasShield) {
-    tank.hasShield = false;
-    createSparks(tank.x, tank.y, 16);
-    playSound('bounce');
-    addFloatingText(tank.x, tank.y - 20, '🛡️ VỠ KHIÊN!', '#38bdf8');
-    return;
+    tank.hasShield = false; createSparks(tank.x, tank.y, 16); playSound('bounce');
+    addFloatingText(tank.x, tank.y - 20, '🛡️ VỠ KHIÊN!', '#38bdf8'); return;
   }
-
   tank.hp--;
   if (tank.hp > 0) {
-    createSparks(tank.x, tank.y, 14);
-    playSound('armor');
-    Game.screenShake = 5;
-    addFloatingText(tank.x, tank.y - 20, '💥 GIÁP NỨT!', '#facc15');
-    return;
+    createSparks(tank.x, tank.y, 14); playSound('armor'); Game.screenShake = 5;
+    addFloatingText(tank.x, tank.y - 20, '💥 GIÁP NỨT!', '#facc15'); return;
   }
-
   destroyTank(tank);
 }
 
 function destroyTank(tank) {
-  tank.alive = false;
-  createExplosion(tank.x, tank.y);
-  playSound('explode');
-  triggerHaptic(110);
-  Game.screenShake = 12;
-
+  tank.alive = false; createExplosion(tank.x, tank.y); playSound('explode'); triggerHaptic(110); Game.screenShake = 12;
   if (tank.hasFlag && Game.flag) {
-    Game.flag.carrier = null;
-    Game.flag.x = Game.selectedMap.flagSpawn.x;
-    Game.flag.y = Game.selectedMap.flagSpawn.y;
-    updateFlagHUD();
+    Game.flag.carrier = null; Game.flag.x = Game.selectedMap.flagSpawn.x; Game.flag.y = Game.selectedMap.flagSpawn.y; updateFlagHUD();
   }
-
   if (tank === Game.player) {
     addFloatingText(tank.x, tank.y - 16, '💥 TOANG RỒI!', '#f43f5e');
     endGame(false, 'Xe tăng của bạn đã bị hạ gục!');
   } else {
-    const pts = tank.archetypeKey === 'heavy' ? 200 : 100;
-    Game.score += pts;
-    document.getElementById('scorePlayer').textContent = Game.score;
+    const pts = tank.maxHp > 1 ? 200 : 100;
+    Game.score += pts; document.getElementById('scorePlayer').textContent = Game.score;
     addFloatingText(tank.x, tank.y - 18, `+${pts} 💥`, '#22c55e');
     checkGameStatus();
   }
 }
 
 // ==========================================
-// 9. THÙNG VŨ KHÍ, CỜ & HIỆU ỨNG HOẠT HÌNH
+// 12. THÙNG VŨ KHÍ, CỜ & HIỆU ỨNG
 // ==========================================
 class PowerupBox {
-  constructor(x, y, type) {
-    this.x = x; this.y = y; this.type = type; this.size = 24;
-  }
+  constructor(x, y, type) { this.x = x; this.y = y; this.type = type; this.size = 24; }
   update() {
-    const allTanks = [Game.player, ...Game.enemies];
-    for (const t of allTanks) {
+    for (const t of [Game.player, ...Game.enemies]) {
       if (!t || !t.alive) continue;
-      if (Math.hypot(this.x - t.x, this.y - t.y) < t.radius + this.size / 2) {
-        t.equipWeapon(this.type);
-        return false;
-      }
+      if (Math.hypot(this.x - t.x, this.y - t.y) < t.radius + this.size / 2) { t.equipWeapon(this.type); return false; }
     }
     return true;
   }
   draw(ctx) {
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    const pulse = 1 + Math.sin(Date.now() / 160) * 0.1;
-    ctx.scale(pulse, pulse);
-
-    ctx.fillStyle = '#facc15';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2.8;
-    ctx.beginPath();
-    ctx.roundRect(-this.size / 2, -this.size / 2, this.size, this.size, 6);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.font = '14px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(this.type.icon, 0, 1);
+    ctx.save(); ctx.translate(this.x, this.y);
+    const pulse = 1 + Math.sin(Date.now() / 160) * 0.1; ctx.scale(pulse, pulse);
+    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.roundRect(-this.size / 2, -this.size / 2, this.size, this.size, 6); ctx.fill(); ctx.stroke();
+    ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(this.type.icon, 0, 1);
     ctx.restore();
   }
 }
@@ -1689,14 +1578,9 @@ function spawnRandomPowerup(walls, crates) {
   if (Game.powerups.length >= 3) return;
   const types = [WEAPON_TYPES.MISSILE, WEAPON_TYPES.LASER, WEAPON_TYPES.SHOTGUN, WEAPON_TYPES.SHIELD, WEAPON_TYPES.TURBO, WEAPON_TYPES.MINE];
   const type = types[Math.floor(Math.random() * types.length)];
-
   for (let attempt = 0; attempt < 25; attempt++) {
-    const rx = 50 + Math.random() * (CANVAS_W - 100);
-    const ry = 50 + Math.random() * (CANVAS_H - 100);
-    if (isPositionSafe(rx, ry, 18, walls, crates, [], 0, null, 0)) {
-      Game.powerups.push(new PowerupBox(rx, ry, type));
-      break;
-    }
+    const rx = 50 + Math.random() * (CANVAS_W - 100), ry = 50 + Math.random() * (CANVAS_H - 100);
+    if (isPositionSafe(rx, ry, 18, walls, crates, [], 0, null, 0)) { Game.powerups.push(new PowerupBox(rx, ry, type)); break; }
   }
 }
 
@@ -1705,154 +1589,125 @@ class Flag {
   update() {
     if (this.carrier) {
       this.x = this.carrier.x; this.y = this.carrier.y;
-      if (this.carrier === Game.player) {
-        const base = Game.selectedMap.playerBase;
-        if (Math.hypot(this.x - base.x, this.y - base.y) < base.r) {
-          endGame(true, 'XUẤT SẮC! BẠN ĐÃ CƯỚP CỜ THÀNH CÔNG!');
-        }
+      if (this.carrier === Game.player && Math.hypot(this.x - Game.selectedMap.playerBase.x, this.y - Game.selectedMap.playerBase.y) < Game.selectedMap.playerBase.r) {
+        endGame(true, 'XUẤT SẮC! BẠN ĐÃ CƯỚP CỜ THÀNH CÔNG!');
       }
     } else {
-      const all = [Game.player, ...Game.enemies];
-      for (const t of all) {
+      for (const t of [Game.player, ...Game.enemies]) {
         if (!t || !t.alive) continue;
         if (Math.hypot(this.x - t.x, this.y - t.y) < this.radius + t.radius) {
-          this.carrier = t; t.hasFlag = true;
-          playSound('powerup');
-          addFloatingText(t.x, t.y - 22, '🚩 CƯỚP CỜ!', '#facc15');
-          updateFlagHUD();
-          break;
+          this.carrier = t; t.hasFlag = true; playSound('powerup');
+          addFloatingText(t.x, t.y - 22, '🚩 CƯỚP CỜ!', '#facc15'); updateFlagHUD(); break;
         }
       }
     }
   }
   draw(ctx) {
     if (this.carrier) return;
-    ctx.save();
-    const bob = Math.sin(Date.now() / 220) * 3;
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, 20, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
-    ctx.fill();
-    ctx.font = '26px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('🚩', this.x, this.y + bob);
+    ctx.save(); const bob = Math.sin(Date.now() / 220) * 3;
+    ctx.beginPath(); ctx.arc(this.x, this.y, 20, 0, Math.PI * 2); ctx.fillStyle = 'rgba(250, 204, 21, 0.28)'; ctx.fill();
+    ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🚩', this.x, this.y + bob);
     ctx.restore();
   }
 }
 
-function addFloatingText(x, y, text, color = '#fff') {
-  Game.floatingTexts.push({ x, y, text, color, life: 45 });
-}
+function addFloatingText(x, y, text, color = '#fff') { Game.floatingTexts.push({ x, y, text, color, life: 45 }); }
 
-function createExplosion(x, y, count = 28) {
+function createExplosion(x, y, count = 28, palette = ['#f43f5e', '#f97316', '#facc15', '#334155']) {
   for (let i = 0; i < count; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const speed = 1.5 + Math.random() * 5;
-    Game.particles.push({
-      x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-      size: 4 + Math.random() * 6,
-      color: ['#f43f5e', '#f97316', '#facc15', '#334155'][Math.floor(Math.random() * 4)],
-      life: 28 + Math.random() * 18
-    });
+    const angle = Math.random() * Math.PI * 2, speed = 1.5 + Math.random() * 5;
+    Game.particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, size: 3.5 + Math.random() * 5.5, color: palette[Math.floor(Math.random() * palette.length)], life: 24 + Math.random() * 18 });
   }
 }
 
 function createSparks(x, y, count = 4) {
   for (let i = 0; i < count; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const speed = 1 + Math.random() * 3;
-    Game.particles.push({
-      x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-      size: 2.5, color: '#fde047', life: 13
-    });
+    const angle = Math.random() * Math.PI * 2, speed = 1 + Math.random() * 3;
+    Game.particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, size: 2.5, color: '#fde047', life: 13 });
   }
 }
 
-function createMuzzleFlash(x, y, angle) {
+function createMuzzleFlash(x, y, angle, color = '#fb923c') {
   for (let i = 0; i < 6; i++) {
     const sp = (Math.random() - 0.5) * 0.5;
-    Game.particles.push({
-      x, y, vx: Math.cos(angle + sp) * 3, vy: Math.sin(angle + sp) * 3,
-      size: 3.5, color: '#fb923c', life: 8
-    });
+    Game.particles.push({ x, y, vx: Math.cos(angle + sp) * 3, vy: Math.sin(angle + sp) * 3, size: 3.5, color, life: 8 });
   }
 }
 
 function initAmbientParticles(theme) {
   Game.ambientParticles = [];
   if (theme === 'ice') {
-    for (let i = 0; i < 28; i++) {
-      Game.ambientParticles.push({
-        x: Math.random() * CANVAS_W, y: Math.random() * CANVAS_H,
-        vx: -0.3 + Math.random() * 0.6, vy: 0.5 + Math.random() * 0.9,
-        size: 2 + Math.random() * 2.5, color: 'rgba(255,255,255,0.85)'
-      });
-    }
+    for (let i = 0; i < 28; i++) Game.ambientParticles.push({ x: Math.random() * CANVAS_W, y: Math.random() * CANVAS_H, vx: -0.3 + Math.random() * 0.6, vy: 0.5 + Math.random() * 0.9, size: 2 + Math.random() * 2.5, color: 'rgba(255,255,255,0.85)' });
   } else if (theme === 'volcano') {
-    for (let i = 0; i < 24; i++) {
-      Game.ambientParticles.push({
-        x: Math.random() * CANVAS_W, y: Math.random() * CANVAS_H,
-        vx: -0.4 + Math.random() * 0.8, vy: -0.6 - Math.random() * 0.9,
-        size: 1.8 + Math.random() * 2.5, color: Math.random() > 0.4 ? 'rgba(251, 146, 60, 0.85)' : 'rgba(250, 204, 21, 0.8)'
-      });
-    }
+    for (let i = 0; i < 24; i++) Game.ambientParticles.push({ x: Math.random() * CANVAS_W, y: Math.random() * CANVAS_H, vx: -0.4 + Math.random() * 0.8, vy: -0.6 - Math.random() * 0.9, size: 1.8 + Math.random() * 2.5, color: Math.random() > 0.4 ? 'rgba(251, 146, 60, 0.85)' : 'rgba(250, 204, 21, 0.8)' });
   }
 }
 
 // ==========================================
-// 10. KHỞI TẠO TRẬN ĐẤU (SAFE SPAWNS!)
+// 13. KHỞI TẠO TRẬN ĐẤU & PAUSE
 // ==========================================
+function setPaused(val) {
+  Game.paused = val;
+  document.getElementById('pauseModal').style.display = (val && !Game.over && !document.getElementById('settingsModal').classList.contains('active')) ? 'flex' : 'none';
+  document.getElementById('btnPause').textContent = val ? '▶️' : '⏸';
+}
+
+function togglePause() {
+  if (Game.over || document.getElementById('settingsModal').classList.contains('active')) return;
+  setPaused(!Game.paused);
+}
+
 function startMatch() {
   Game.over = false;
-  Game.bullets = [];
-  Game.missiles = [];
-  Game.lasers = [];
-  Game.mines = [];
-  Game.crates = [];
-  Game.particles = [];
-  Game.floatingTexts = [];
-  Game.powerups = [];
-  Game.treadMarks = [];
+  Game.paused = false;
+  document.getElementById('pauseModal').style.display = 'none';
+  document.getElementById('btnPause').textContent = '⏸';
   document.getElementById('gameResultBanner').style.display = 'none';
+
+  Game.bullets = []; Game.missiles = []; Game.lasers = []; Game.mines = [];
+  Game.crates = []; Game.particles = []; Game.floatingTexts = []; Game.powerups = []; Game.treadMarks = [];
 
   const map = Game.selectedMap;
   getGroundCanvas(map);
   initAmbientParticles(map.theme);
 
-  // 1. Spawn Người chơi ở vị trí an toàn
-  const pSpawn = findSafeSpawn([map.playerSpawn], 16, map.walls, [], [], null);
-  Game.player = new Tank(pSpawn.x, pSpawn.y, map.playerSpawn.angle, false, TANK_COLORS.player);
+  const isBangBang = Game.gameStyle === 'bangbang';
+  const bbIds = Object.keys(BANGBANG_TANKS);
 
-  // 2. Spawn Đội quân Bot đa dạng & ĐẢM BẢO KHÔNG KẸT TƯỜNG
+  // 1. Spawn Người chơi
+  const pSpawn = findSafeSpawn([map.playerSpawn], 16, map.walls, [], [], null);
+  Game.player = new Tank(
+    pSpawn.x, pSpawn.y, map.playerSpawn.angle, false, TANK_COLORS.player, 'standard',
+    isBangBang ? Game.playerModel : null
+  );
+
+  // 2. Spawn Đội quân Bot
   Game.enemies = [];
   const enemyColorKeys = ['enemy1', 'enemy2', 'enemy3', 'enemy4', 'enemy5'];
   const archPool = Game.botDifficulty === 'easy'
     ? ['standard', 'standard', 'scout']
-    : (Game.botDifficulty === 'hard'
-      ? ['heavy', 'sniper', 'scout', 'heavy', 'sniper', 'standard']
-      : ['standard', 'scout', 'heavy', 'sniper', 'standard', 'scout']);
+    : (Game.botDifficulty === 'hard' ? ['heavy', 'sniper', 'scout', 'heavy', 'sniper', 'standard'] : ['standard', 'scout', 'heavy', 'sniper', 'standard', 'scout']);
 
   for (let i = 0; i < Game.enemyCount; i++) {
     const archKey = archPool[i % archPool.length];
-    const archRadius = BOT_ARCHETYPES[archKey].radius;
-    const sp = findSafeSpawn(map.enemySpawns, archRadius, map.walls, Game.crates, Game.enemies, Game.player);
-    const color = TANK_COLORS[enemyColorKeys[i % enemyColorKeys.length]];
-    const bot = new Tank(sp.x, sp.y, sp.angle, true, color, archKey);
-
+    let botModel = null;
+    if (isBangBang) {
+      botModel = Game.enemyModel === 'random' ? bbIds[i % bbIds.length] : Game.enemyModel;
+    }
+    const radius = botModel === 'mammoth' ? 18 : (isBangBang ? 16 : BOT_ARCHETYPES[archKey].radius);
+    const sp = findSafeSpawn(map.enemySpawns, radius, map.walls, Game.crates, Game.enemies, Game.player);
+    const bot = new Tank(sp.x, sp.y, sp.angle, true, TANK_COLORS[enemyColorKeys[i % enemyColorKeys.length]], archKey, botModel);
     if (Game.botDifficulty === 'easy') bot.baseMaxSpeed *= 0.82;
     if (Game.botDifficulty === 'hard') bot.baseMaxSpeed *= 1.12;
     Game.enemies.push(bot);
   }
 
-  // 3. Spawn Thùng gỗ phá hủy & Thùng TNT tương tác ở vùng trống an toàn
+  // 3. Thùng gỗ & TNT
   if (Game.enableCrates) {
     const allTanks = [Game.player, ...Game.enemies];
-    const targetCrates = 6;
-    for (let i = 0; i < targetCrates; i++) {
+    for (let i = 0; i < 6; i++) {
       for (let tries = 0; tries < 25; tries++) {
-        const cx = 80 + Math.random() * (CANVAS_W - 160);
-        const cy = 65 + Math.random() * (CANVAS_H - 130);
+        const cx = 80 + Math.random() * (CANVAS_W - 160), cy = 65 + Math.random() * (CANVAS_H - 130);
         if (isPositionSafe(cx, cy, 20, map.walls, Game.crates, allTanks, 68, null, 0)) {
           const isTNT = map.theme === 'volcano' ? (i % 2 === 0) : (i % 3 === 0);
           Game.crates.push(new DestructibleCrate(cx, cy, isTNT));
@@ -1862,18 +1717,33 @@ function startMatch() {
     }
   }
 
-  // 4. Cờ CTF
+  // 4. Cờ & HUD
   if (Game.mode === 'capture_flag') {
     Game.flag = new Flag(map.flagSpawn.x, map.flagSpawn.y);
     document.getElementById('flagStatusBox').style.display = 'flex';
-    document.getElementById('hudGameMode').textContent = 'CƯỚP CỜ';
   } else {
     Game.flag = null;
     document.getElementById('flagStatusBox').style.display = 'none';
-    document.getElementById('hudGameMode').textContent = 'SINH TỒN';
   }
 
+  const modeBadge = document.getElementById('hudGameMode');
+  modeBadge.textContent = isBangBang ? '⚡ BANGBANG' : (Game.mode === 'capture_flag' ? '🚩 CƯỚP CỜ' : '🚜 THƯỜNG');
   document.getElementById('hudMapName').textContent = map.shortName;
+
+  // Cập nhật nút phụ bên phải theo chế độ
+  const secBtn = document.getElementById('touchSecondaryBtn');
+  const secIcon = document.getElementById('secondaryBtnIcon');
+  const secLabel = document.getElementById('secondaryBtnLabel');
+  if (isBangBang) {
+    secBtn.classList.add('bangbang-skill');
+    secIcon.textContent = '🌟';
+    secLabel.textContent = 'SKILL';
+  } else {
+    secBtn.classList.remove('bangbang-skill');
+    secIcon.textContent = '⚡';
+    secLabel.textContent = 'LƯỚT';
+  }
+
   updateEnemyCountHUD();
   updateWeaponHUD();
   updateFlagHUD();
@@ -1881,29 +1751,31 @@ function startMatch() {
 
 function updateWeaponHUD() {
   const p = Game.player;
+  if (!p) return;
   const icon = document.getElementById('hudWeaponIcon');
   const name = document.getElementById('hudWeaponName');
-  if (!p) return;
-  icon.textContent = p.weapon.icon;
-  name.textContent = p.weapon === WEAPON_TYPES.CANNON ? 'ĐẠN THƯỜNG' : `${p.weapon.name} (${p.ammoLeft})`;
+  if (p.weapon === WEAPON_TYPES.CANNON && p.bangbangId) {
+    icon.textContent = '⚡';
+    name.textContent = BANGBANG_TANKS[p.bangbangId].name.toUpperCase();
+  } else {
+    icon.textContent = p.weapon.icon;
+    name.textContent = p.weapon === WEAPON_TYPES.CANNON ? 'ĐẠN THƯỜNG' : `${p.weapon.name} (${p.ammoLeft})`;
+  }
 }
 
-function updateEnemyCountHUD() {
-  document.getElementById('enemyCountDisplay').textContent = Game.enemies.filter(e => e.alive).length;
-}
+function updateEnemyCountHUD() { document.getElementById('enemyCountDisplay').textContent = Game.enemies.filter(e => e.alive).length; }
 
 function updateFlagHUD() {
   const box = document.getElementById('flagStatusText');
   if (!Game.flag) return;
-  if (!Game.flag.carrier) box.textContent = 'Cờ: Căn cứ địch';
-  else if (Game.flag.carrier === Game.player) box.textContent = 'Bạn giữ cờ!';
-  else box.textContent = 'Địch giữ cờ!';
+  if (!Game.flag.carrier) box.textContent = 'Cờ: Địch';
+  else if (Game.flag.carrier === Game.player) box.textContent = 'Bạn giữ!';
+  else box.textContent = 'Địch giữ!';
 }
 
 function checkGameStatus() {
   updateEnemyCountHUD();
-  const alive = Game.enemies.filter(e => e.alive).length;
-  if (alive === 0 && Game.mode === 'deathmatch') {
+  if (Game.enemies.filter(e => e.alive).length === 0 && Game.mode === 'deathmatch') {
     endGame(true, 'CHIẾN THẮNG! BẠN ĐÃ QUÉT SẠCH ĐỘI HÌNH ĐỊCH!');
   }
 }
@@ -1920,182 +1792,143 @@ function endGame(isWin, message) {
 }
 
 // ==========================================
-// 11. GAME LOOP 60FPS
+// 14. GAME LOOP 60FPS
 // ==========================================
 let lastPowerupSpawnTime = 0;
 
 function gameLoop(time) {
   requestAnimationFrame(gameLoop);
 
-  if (time - lastPowerupSpawnTime > 8500) {
-    lastPowerupSpawnTime = time;
-    spawnRandomPowerup(Game.selectedMap.walls, Game.crates);
-  }
-
   const ctx = Game.ctx;
   const map = Game.selectedMap;
   const walls = map.walls;
 
+  if (!Game.paused) {
+    if (time - lastPowerupSpawnTime > 8500) {
+      lastPowerupSpawnTime = time;
+      spawnRandomPowerup(walls, Game.crates);
+    }
+
+    const p = Game.player;
+    if (p && p.alive) {
+      if (Game.joystick.active && Game.joystick.power > 0.15) {
+        let diff = Game.joystick.angle - p.angle;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        p.angle += Math.sign(diff) * Math.min(Math.abs(diff), p.turnSpeed * 1.7);
+        p.speed = p.maxSpeed * Game.joystick.power;
+      } else {
+        if (Game.keys.left) p.angle -= p.turnSpeed;
+        if (Game.keys.right) p.angle += p.turnSpeed;
+        if (Game.keys.up) p.speed = p.maxSpeed;
+        else if (Game.keys.down) p.speed = -p.maxSpeed * 0.65;
+        else p.speed = 0;
+      }
+      if (Game.keys.fire) p.shoot();
+      p.update(walls, Game.crates);
+
+      // Cập nhật hiển thị hồi chiêu nút phụ
+      const cdEl = document.getElementById('secondaryCdOverlay');
+      if (cdEl) {
+        const pct = p.bangbangId
+          ? (p.skillCooldown / p.skillMaxCooldown) * 100
+          : (p.dashCooldown / p.dashMaxCooldown) * 100;
+        cdEl.style.height = `${Math.max(0, Math.min(100, pct))}%`;
+      }
+    }
+
+    for (const e of Game.enemies) e.update(walls, Game.crates);
+    for (let i = Game.mines.length - 1; i >= 0; i--) if (!Game.mines[i].update()) Game.mines.splice(i, 1);
+    for (let i = Game.powerups.length - 1; i >= 0; i--) if (!Game.powerups[i].update()) Game.powerups.splice(i, 1);
+    if (Game.flag) Game.flag.update();
+    for (let i = Game.bullets.length - 1; i >= 0; i--) if (!Game.bullets[i].update(walls, Game.crates)) Game.bullets.splice(i, 1);
+    for (let i = Game.missiles.length - 1; i >= 0; i--) if (!Game.missiles[i].update(walls, Game.crates)) Game.missiles.splice(i, 1);
+    for (let i = Game.lasers.length - 1; i >= 0; i--) if (!Game.lasers[i].update()) Game.lasers.splice(i, 1);
+  }
+
+  // --- RENDER ---
   ctx.save();
-  if (Game.screenShake > 0) {
+  if (Game.screenShake > 0 && !Game.paused) {
     ctx.translate((Math.random() - 0.5) * Game.screenShake, (Math.random() - 0.5) * Game.screenShake);
     Game.screenShake *= 0.86;
     if (Game.screenShake < 0.5) Game.screenShake = 0;
   }
 
-  // 0. Vẽ nền đất hoạt hình theo Map (Sắt / Đất / Băng / Núi lửa)
   ctx.drawImage(getGroundCanvas(map), 0, 0);
 
-  // Vết bánh xích
   for (let i = Game.treadMarks.length - 1; i >= 0; i--) {
     const t = Game.treadMarks[i];
-    t.life--;
+    if (!Game.paused) t.life--;
     if (t.life <= 0) { Game.treadMarks.splice(i, 1); continue; }
-    ctx.save();
-    ctx.translate(t.x, t.y);
-    ctx.rotate(t.angle);
-    ctx.fillStyle = t.color;
-    ctx.fillRect(-2, -3, 4, 6);
-    ctx.restore();
+    ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.angle);
+    ctx.fillStyle = t.color; ctx.fillRect(-2, -3, 4, 6); ctx.restore();
   }
 
-  // Căn cứ CTF
   if (Game.mode === 'capture_flag') {
     const b = map.playerBase;
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
-    ctx.strokeStyle = '#0284c7';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([6, 4]);
-    ctx.fill(); ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.22)'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3;
+    ctx.setLineDash([6, 4]); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
   }
 
-  // Thùng gỗ & TNT
   for (const c of Game.crates) c.draw(ctx);
+  for (const m of Game.mines) m.draw(ctx);
+  for (const box of Game.powerups) box.draw(ctx);
+  if (Game.flag) Game.flag.draw(ctx);
+  if (Game.player) Game.player.draw(ctx);
+  for (const e of Game.enemies) e.draw(ctx);
+  for (const b of Game.bullets) b.draw(ctx);
+  for (const ms of Game.missiles) ms.draw(ctx);
+  for (const ls of Game.lasers) ls.draw(ctx);
 
-  // Mìn nổ
-  for (let i = Game.mines.length - 1; i >= 0; i--) {
-    if (!Game.mines[i].update()) Game.mines.splice(i, 1);
-    else Game.mines[i].draw(ctx);
-  }
-
-  // Người chơi
-  const p = Game.player;
-  if (p && p.alive) {
-    if (Game.joystick.active && Game.joystick.power > 0.15) {
-      let diff = Game.joystick.angle - p.angle;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      p.angle += Math.sign(diff) * Math.min(Math.abs(diff), p.turnSpeed * 1.7);
-      p.speed = p.maxSpeed * Game.joystick.power;
-    } else {
-      if (Game.keys.left) p.angle -= p.turnSpeed;
-      if (Game.keys.right) p.angle += p.turnSpeed;
-      if (Game.keys.up) p.speed = p.maxSpeed;
-      else if (Game.keys.down) p.speed = -p.maxSpeed * 0.65;
-      else p.speed = 0;
-    }
-    if (Game.keys.fire) p.shoot();
-    p.update(walls, Game.crates);
-    p.draw(ctx);
-  }
-
-  // Bot địch
-  for (const e of Game.enemies) {
-    e.update(walls, Game.crates);
-    e.draw(ctx);
-  }
-
-  // Hòm vũ khí
-  for (let i = Game.powerups.length - 1; i >= 0; i--) {
-    if (!Game.powerups[i].update()) Game.powerups.splice(i, 1);
-    else Game.powerups[i].draw(ctx);
-  }
-
-  // Cờ CTF
-  if (Game.flag) { Game.flag.update(); Game.flag.draw(ctx); }
-
-  // Đạn & Tên lửa & Laser
-  for (let i = Game.bullets.length - 1; i >= 0; i--) {
-    if (!Game.bullets[i].update(walls, Game.crates)) Game.bullets.splice(i, 1);
-    else Game.bullets[i].draw(ctx);
-  }
-  for (let i = Game.missiles.length - 1; i >= 0; i--) {
-    if (!Game.missiles[i].update(walls, Game.crates)) Game.missiles.splice(i, 1);
-    else Game.missiles[i].draw(ctx);
-  }
-  for (let i = Game.lasers.length - 1; i >= 0; i--) {
-    if (!Game.lasers[i].update()) Game.lasers.splice(i, 1);
-    else Game.lasers[i].draw(ctx);
-  }
-
-  // Hạt nổ
   for (let i = Game.particles.length - 1; i >= 0; i--) {
     const pt = Game.particles[i];
-    pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+    if (!Game.paused) { pt.x += pt.vx; pt.y += pt.vy; pt.life--; }
     if (pt.life <= 0) Game.particles.splice(i, 1);
-    else {
-      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
-      ctx.fillStyle = pt.color; ctx.fill();
-    }
+    else { ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fillStyle = pt.color; ctx.fill(); }
   }
 
-  // Tường theo chủ đề địa hình
   for (const w of walls) drawThemedWall(ctx, w, map.theme);
 
-  // Hạt môi trường (Tuyết rơi / Tàn lửa núi lửa)
   for (const ap of Game.ambientParticles) {
-    ap.x += ap.vx; ap.y += ap.vy;
-    if (ap.y > CANVAS_H) ap.y = 0;
-    if (ap.y < 0) ap.y = CANVAS_H;
-    if (ap.x > CANVAS_W) ap.x = 0;
-    if (ap.x < 0) ap.x = CANVAS_W;
-    ctx.beginPath();
-    ctx.arc(ap.x, ap.y, ap.size, 0, Math.PI * 2);
-    ctx.fillStyle = ap.color;
-    ctx.fill();
+    if (!Game.paused) {
+      ap.x += ap.vx; ap.y += ap.vy;
+      if (ap.y > CANVAS_H) ap.y = 0; if (ap.y < 0) ap.y = CANVAS_H;
+      if (ap.x > CANVAS_W) ap.x = 0; if (ap.x < 0) ap.x = CANVAS_W;
+    }
+    ctx.beginPath(); ctx.arc(ap.x, ap.y, ap.size, 0, Math.PI * 2); ctx.fillStyle = ap.color; ctx.fill();
   }
 
-  // Chữ nổi hoạt hình (+100, GIÁP NỨT, CƯỚP CỜ)
   for (let i = Game.floatingTexts.length - 1; i >= 0; i--) {
     const ft = Game.floatingTexts[i];
-    ft.y -= 0.7; ft.life--;
+    if (!Game.paused) { ft.y -= 0.7; ft.life--; }
     if (ft.life <= 0) { Game.floatingTexts.splice(i, 1); continue; }
-    ctx.save();
-    ctx.globalAlpha = Math.min(1, ft.life / 15);
-    ctx.font = '800 14px "Chakra Petch", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 3.5;
-    ctx.strokeStyle = '#0f172a';
-    ctx.strokeText(ft.text, ft.x, ft.y);
-    ctx.fillStyle = ft.color;
-    ctx.fillText(ft.text, ft.x, ft.y);
-    ctx.restore();
+    ctx.save(); ctx.globalAlpha = Math.min(1, ft.life / 15);
+    ctx.font = '800 14px "Chakra Petch", sans-serif'; ctx.textAlign = 'center';
+    ctx.lineWidth = 3.5; ctx.strokeStyle = '#0f172a'; ctx.strokeText(ft.text, ft.x, ft.y);
+    ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
   }
 
   ctx.restore();
 }
 
 // ==========================================
-// 12. ĐIỀU KHIỂN ANDROID JOYSTICK & BÀN PHÍM
+// 15. ĐIỀU KHIỂN & GIAO DIỆN CHỌN BANGBANG
 // ==========================================
 function setupControls() {
   const zone = document.getElementById('joystickZone');
   const base = document.getElementById('joystickBase');
   const stick = document.getElementById('joystickStick');
   const fireBtn = document.getElementById('touchFireBtn');
-  const dashBtn = document.getElementById('touchDashBtn');
+  const secBtn = document.getElementById('touchSecondaryBtn');
 
   let touchId = null;
-  const maxRadius = 40;
 
   const handleTouch = (touch) => {
     const rect = base.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const dx = touch.clientX - cx;
-    const dy = touch.clientY - cy;
+    const maxRadius = rect.width * 0.38;
+    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    const dx = touch.clientX - cx, dy = touch.clientY - cy;
     const dist = Math.hypot(dx, dy);
 
     Game.joystick.active = true;
@@ -2108,52 +1941,30 @@ function setupControls() {
 
   zone.addEventListener('touchstart', (e) => {
     e.preventDefault();
-    if (touchId === null) {
-      touchId = e.changedTouches[0].identifier;
-      handleTouch(e.changedTouches[0]);
-    }
+    if (touchId === null) { touchId = e.changedTouches[0].identifier; handleTouch(e.changedTouches[0]); }
   }, { passive: false });
-
   zone.addEventListener('touchmove', (e) => {
     e.preventDefault();
-    for (let i = 0; i < e.changedTouches.length; i++) {
-      if (e.changedTouches[i].identifier === touchId) {
-        handleTouch(e.changedTouches[i]);
-        break;
-      }
-    }
+    for (let i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === touchId) { handleTouch(e.changedTouches[i]); break; }
   }, { passive: false });
 
   const resetStick = (e) => {
     for (let i = 0; i < e.changedTouches.length; i++) {
       if (e.changedTouches[i].identifier === touchId) {
-        touchId = null;
-        Game.joystick.active = false;
-        Game.joystick.power = 0;
-        stick.style.transform = 'translate(0px, 0px)';
-        break;
+        touchId = null; Game.joystick.active = false; Game.joystick.power = 0;
+        stick.style.transform = 'translate(0px, 0px)'; break;
       }
     }
   };
   zone.addEventListener('touchend', resetStick);
   zone.addEventListener('touchcancel', resetStick);
 
-  fireBtn.addEventListener('touchstart', (e) => {
-    e.preventDefault();
-    Game.keys.fire = true;
-    if (Game.player) Game.player.shoot();
-  }, { passive: false });
-  fireBtn.addEventListener('touchend', (e) => {
-    e.preventDefault();
-    Game.keys.fire = false;
-  }, { passive: false });
-  fireBtn.addEventListener('mousedown', () => { if (Game.player) Game.player.shoot(); });
+  fireBtn.addEventListener('touchstart', (e) => { e.preventDefault(); Game.keys.fire = true; if (Game.player && !Game.paused) Game.player.shoot(); }, { passive: false });
+  fireBtn.addEventListener('touchend', (e) => { e.preventDefault(); Game.keys.fire = false; }, { passive: false });
+  fireBtn.addEventListener('mousedown', () => { if (Game.player && !Game.paused) Game.player.shoot(); });
 
-  dashBtn.addEventListener('touchstart', (e) => {
-    e.preventDefault();
-    if (Game.player) Game.player.triggerDash();
-  }, { passive: false });
-  dashBtn.addEventListener('click', () => { if (Game.player) Game.player.triggerDash(); });
+  secBtn.addEventListener('touchstart', (e) => { e.preventDefault(); if (Game.player && !Game.paused) Game.player.triggerSecondaryAction(); }, { passive: false });
+  secBtn.addEventListener('click', () => { if (Game.player && !Game.paused) Game.player.triggerSecondaryAction(); });
 
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
@@ -2162,7 +1973,8 @@ function setupControls() {
     if (k === 'arrowleft' || k === 'a') Game.keys.left = true;
     if (k === 'arrowright' || k === 'd') Game.keys.right = true;
     if (k === ' ' || k === 'j') { Game.keys.fire = true; e.preventDefault(); }
-    if (k === 'shift' || k === 'k') { if (Game.player) Game.player.triggerDash(); }
+    if (k === 'shift' || k === 'k') { if (Game.player && !Game.paused) Game.player.triggerSecondaryAction(); }
+    if (k === 'p' || k === 'escape') togglePause();
     if (k === 'r') startMatch();
   });
   window.addEventListener('keyup', (e) => {
@@ -2175,16 +1987,97 @@ function setupControls() {
   });
 }
 
+function renderBangBangTankSelectors() {
+  const playerGrid = document.getElementById('playerTankGrid');
+  const enemyGrid = document.getElementById('enemyTankGrid');
+  const tanks = Object.values(BANGBANG_TANKS);
+
+  playerGrid.innerHTML = tanks.map(t => `
+    <div class="tank-pick-card ${t.id === Game.playerModel ? 'selected' : ''}" data-tank-id="${t.id}">
+      <canvas class="tank-preview-canvas" width="60" height="50" data-preview="${t.id}"></canvas>
+      <div class="tank-pick-name">${t.name}</div>
+      <div class="tank-pick-skill">${t.skillName}</div>
+    </div>
+  `).join('');
+
+  enemyGrid.innerHTML = `
+    <div class="tank-pick-card ${Game.enemyModel === 'random' ? 'selected' : ''}" data-tank-id="random">
+      <div style="height:40px; display:flex; align-items:center; justify-content:center; font-size:24px;">🎲</div>
+      <div class="tank-pick-name">Đa Dạng</div>
+      <div class="tank-pick-skill">Ngẫu nhiên</div>
+    </div>
+  ` + tanks.map(t => `
+    <div class="tank-pick-card ${t.id === Game.enemyModel ? 'selected' : ''}" data-tank-id="${t.id}">
+      <canvas class="tank-preview-canvas" width="60" height="50" data-preview="${t.id}"></canvas>
+      <div class="tank-pick-name">${t.name}</div>
+      <div class="tank-pick-skill">${t.skillName}</div>
+    </div>
+  `).join('');
+
+  // Vẽ hình mẫu từng xe tăng BangBang lên các ô chọn!
+  document.querySelectorAll('canvas[data-preview]').forEach(cvs => {
+    const modelId = cvs.getAttribute('data-preview');
+    const c = cvs.getContext('2d');
+    c.save();
+    c.translate(28, 25);
+    c.scale(0.82, 0.82);
+    drawBangBangModel(c, modelId, 36, 28, 24);
+    c.restore();
+  });
+
+  playerGrid.querySelectorAll('.tank-pick-card').forEach(card => {
+    card.addEventListener('click', () => {
+      playerGrid.querySelectorAll('.tank-pick-card').forEach(el => el.classList.remove('selected'));
+      card.classList.add('selected');
+      Game.playerModel = card.getAttribute('data-tank-id');
+    });
+  });
+
+  enemyGrid.querySelectorAll('.tank-pick-card').forEach(card => {
+    card.addEventListener('click', () => {
+      enemyGrid.querySelectorAll('.tank-pick-card').forEach(el => el.classList.remove('selected'));
+      card.classList.add('selected');
+      Game.enemyModel = card.getAttribute('data-tank-id');
+    });
+  });
+}
+
 function setupModals() {
   const modal = document.getElementById('settingsModal');
-  document.getElementById('btnSettings').addEventListener('click', () => modal.classList.add('active'));
-  document.getElementById('btnCloseSettings').addEventListener('click', () => modal.classList.remove('active'));
-  document.getElementById('btnRestartQuick').addEventListener('click', startMatch);
-  document.getElementById('btnPlayAgain').addEventListener('click', startMatch);
-  document.getElementById('btnChangeSettings').addEventListener('click', () => {
+  const bbSection = document.getElementById('bangbangSetupSection');
+
+  const openSetup = () => {
+    Game.paused = true;
+    document.getElementById('pauseModal').style.display = 'none';
     document.getElementById('gameResultBanner').style.display = 'none';
     modal.classList.add('active');
+  };
+
+  document.getElementById('btnSettings').addEventListener('click', openSetup);
+  document.getElementById('btnPauseSettings').addEventListener('click', openSetup);
+  document.getElementById('btnChangeSettings').addEventListener('click', openSetup);
+
+  document.getElementById('btnCloseSettings').addEventListener('click', () => {
+    modal.classList.remove('active');
+    if (Game.player) setPaused(false);
   });
+
+  // Pause & Resume
+  document.getElementById('btnPause').addEventListener('click', togglePause);
+  document.getElementById('btnResumeGame').addEventListener('click', () => setPaused(false));
+  document.getElementById('btnPauseRestart').addEventListener('click', startMatch);
+  document.getElementById('btnRestartQuick').addEventListener('click', startMatch);
+  document.getElementById('btnPlayAgain').addEventListener('click', startMatch);
+
+  // Chuyển qua lại Thường <-> BangBang
+  document.querySelectorAll('input[name="gameStyle"]').forEach(radio => {
+    radio.addEventListener('change', (e) => {
+      Game.gameStyle = e.target.value;
+      bbSection.style.display = Game.gameStyle === 'bangbang' ? 'block' : 'none';
+    });
+  });
+
+  renderBangBangTankSelectors();
 
   const slider = document.getElementById('enemyCountSlider');
   const disp = document.getElementById('sliderValDisplay');
@@ -2207,9 +2100,10 @@ function setupModals() {
   });
 
   document.getElementById('btnSaveAndPlay').addEventListener('click', () => {
+    const styleEl = document.querySelector('input[name="gameStyle"]:checked');
+    if (styleEl) Game.gameStyle = styleEl.value;
     const modeEl = document.querySelector('input[name="gameMode"]:checked');
     if (modeEl) Game.mode = modeEl.value;
-
     const sel = mapGrid.querySelector('.map-card.selected');
     if (sel) {
       const id = sel.getAttribute('data-map-id');
@@ -2225,8 +2119,15 @@ function setupModals() {
 
 window.addEventListener('DOMContentLoaded', () => {
   Game.ctx = Game.canvas.getContext('2d');
+  fitCanvas();
+  window.addEventListener('resize', fitCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(fitCanvas, 120));
+
   setupControls();
   setupModals();
+
+  // Khởi tạo sẵn nền trận đầu tiên phía sau màn hình chọn chế độ
   startMatch();
+  Game.paused = true; // Giữ màn hình chọn chế độ khi mới mở app
   requestAnimationFrame(gameLoop);
 });
