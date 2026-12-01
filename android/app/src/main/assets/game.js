@@ -268,6 +268,8 @@ const Game = {
   mines: [],
   crates: [],
   particles: [],
+  shockwaves: [],
+  scorchMarks: [],
   ambientParticles: [],
   floatingTexts: [],
   treadMarks: [],
@@ -901,6 +903,8 @@ class Tank {
 
     this.alive = true;
     this.hasFlag = false;
+    this.recoilOffset = 0;
+    this.hitFlash = 0;
 
     this.aiTargetAngle = angle;
     this.aiTimer = 0;
@@ -1070,6 +1074,8 @@ class Tank {
     if (this.dashTimer > 0) this.dashTimer--;
     if (this.dashCooldown > 0) this.dashCooldown--;
     if (this.skillCooldown > 0) this.skillCooldown--;
+    if (this.recoilOffset > 0) this.recoilOffset = Math.max(0, this.recoilOffset - 0.55);
+    if (this.hitFlash > 0) this.hitFlash--;
 
     const blockingRects = this.getBlockingRects(walls, crates);
     if (this.isEnemy) this.updateAI(walls, blockingRects);
@@ -1099,6 +1105,19 @@ class Tank {
       Game.treadMarks.push({ x: this.x + ox, y: this.y + oy, angle: this.angle, color: markColor, life: 200 });
       Game.treadMarks.push({ x: this.x - ox, y: this.y - oy, angle: this.angle, color: markColor, life: 200 });
       if (Game.treadMarks.length > 220) Game.treadMarks.splice(0, 2);
+    }
+
+    // Khói ống xả nhẹ khi xe chạy
+    if (Math.hypot(this.vx, this.vy) > 1.0 && Math.random() < 0.25) {
+      const ex = this.x - Math.cos(this.angle) * (this.width * 0.55);
+      const ey = this.y - Math.sin(this.angle) * (this.width * 0.55);
+      Game.particles.push({
+        x: ex, y: ey,
+        vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5,
+        size: 3 + Math.random() * 2.5,
+        color: 'rgba(203, 213, 225, 0.45)',
+        life: 16
+      });
     }
   }
 
@@ -1206,6 +1225,7 @@ class Tank {
   shoot() {
     if (this.reloadTimer > 0 || !this.alive) return;
     this.reloadTimer = this.reloadCooldown;
+    this.recoilOffset = 5;
     const bx = this.x + Math.cos(this.angle) * (this.barrelLen + 2);
     const by = this.y + Math.sin(this.angle) * (this.barrelLen + 2);
 
@@ -1250,12 +1270,14 @@ class Tank {
     // Đổ bóng hoạt hình
     ctx.save();
     ctx.rotate(this.angle);
+    if (this.recoilOffset > 0) ctx.translate(-this.recoilOffset, 0);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
     ctx.beginPath(); ctx.roundRect(-this.width / 2 + 2, -this.height / 2 + 5, this.width, this.height, 8); ctx.fill();
     ctx.restore();
 
     ctx.save();
     ctx.rotate(this.angle);
+    if (this.recoilOffset > 0) ctx.translate(-this.recoilOffset, 0);
 
     if (this.hasShield) {
       ctx.beginPath(); ctx.arc(0, 0, this.radius + 10, 0, Math.PI * 2);
@@ -1730,6 +1752,11 @@ function createExplosion(x, y, count = 28, palette = ['#f43f5e', '#f97316', '#fa
     const angle = Math.random() * Math.PI * 2, speed = 1.5 + Math.random() * 5;
     Game.particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, size: 3.5 + Math.random() * 5.5, color: palette[Math.floor(Math.random() * palette.length)], life: 24 + Math.random() * 18 });
   }
+  Game.shockwaves.push({ x, y, r: 6, maxR: count > 20 ? 52 : 24, life: 16, maxLife: 16, color: palette[0] || '#facc15' });
+  if (count > 20) {
+    Game.scorchMarks.push({ x, y, r: 16 + Math.random() * 8, life: 420 });
+    if (Game.scorchMarks.length > 30) Game.scorchMarks.shift();
+  }
 }
 
 function createSparks(x, y, count = 4) {
@@ -1777,7 +1804,7 @@ function startMatch() {
   document.getElementById('gameResultBanner').style.display = 'none';
 
   Game.bullets = []; Game.missiles = []; Game.lasers = []; Game.mines = [];
-  Game.crates = []; Game.particles = []; Game.floatingTexts = []; Game.powerups = []; Game.treadMarks = [];
+  Game.crates = []; Game.particles = []; Game.shockwaves = []; Game.scorchMarks = []; Game.floatingTexts = []; Game.powerups = []; Game.treadMarks = [];
 
   const map = Game.selectedMap;
   getGroundCanvas(map);
@@ -1968,6 +1995,15 @@ function gameLoop(time) {
 
   ctx.drawImage(getGroundCanvas(map), 0, 0);
 
+  for (let i = Game.scorchMarks.length - 1; i >= 0; i--) {
+    const sm = Game.scorchMarks[i];
+    if (!Game.paused) sm.life--;
+    if (sm.life <= 0) { Game.scorchMarks.splice(i, 1); continue; }
+    ctx.beginPath(); ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(15, 23, 42, ${Math.min(0.32, sm.life / 800)})`;
+    ctx.fill();
+  }
+
   for (let i = Game.treadMarks.length - 1; i >= 0; i--) {
     const t = Game.treadMarks[i];
     if (!Game.paused) t.life--;
@@ -1998,6 +2034,17 @@ function gameLoop(time) {
     if (!Game.paused) { pt.x += pt.vx; pt.y += pt.vy; pt.life--; }
     if (pt.life <= 0) Game.particles.splice(i, 1);
     else { ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fillStyle = pt.color; ctx.fill(); }
+  }
+
+  for (let i = Game.shockwaves.length - 1; i >= 0; i--) {
+    const sw = Game.shockwaves[i];
+    if (!Game.paused) { sw.life--; sw.r += (sw.maxR - sw.r) * 0.25; }
+    if (sw.life <= 0) { Game.shockwaves.splice(i, 1); continue; }
+    ctx.save();
+    ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+    ctx.strokeStyle = sw.color; ctx.globalAlpha = sw.life / sw.maxLife;
+    ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.restore();
   }
 
   for (const w of walls) drawThemedWall(ctx, w, map.theme);
