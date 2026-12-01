@@ -898,8 +898,8 @@ class Tank {
     this.dashCooldown = 0;
     this.dashMaxCooldown = 190;
     this.dashTimer = 0;
-    this.skillCooldown = 0;
-    this.skillMaxCooldown = 330; // ~5.5 giây chiêu cuối BangBang
+    this.mana = 30;
+    this.maxMana = 100;
 
     this.alive = true;
     this.hasFlag = false;
@@ -947,9 +947,14 @@ class Tank {
   }
 
   triggerBangBangSkill() {
-    if (this.skillCooldown > 0 || !this.alive || !this.bangbangId) return;
+    if (this.mana < this.maxMana || !this.alive || !this.bangbangId) {
+      if (!this.isEnemy && this.bangbangId && this.mana < this.maxMana) {
+        addFloatingText(this.x, this.y - 22, `💧 ${Math.floor(this.mana)}/100`, '#38bdf8');
+      }
+      return;
+    }
     const bb = BANGBANG_TANKS[this.bangbangId];
-    this.skillCooldown = this.skillMaxCooldown;
+    this.mana = 0;
     playSound('skill');
     triggerHaptic(65);
     Game.screenShake = Math.max(Game.screenShake, 6);
@@ -1073,7 +1078,9 @@ class Tank {
     if (this.slowTimer > 0) this.slowTimer--;
     if (this.dashTimer > 0) this.dashTimer--;
     if (this.dashCooldown > 0) this.dashCooldown--;
-    if (this.skillCooldown > 0) this.skillCooldown--;
+    if (this.bangbangId && this.mana < this.maxMana) {
+      this.mana = Math.min(this.maxMana, this.mana + 0.16);
+    }
     if (this.recoilOffset > 0) this.recoilOffset = Math.max(0, this.recoilOffset - 0.55);
     if (this.hitFlash > 0) this.hitFlash--;
 
@@ -1205,7 +1212,7 @@ class Tank {
 
     const fireTol = Game.botDifficulty === 'hard' ? 0.18 : 0.28;
     if (this.aiShootReady && Math.abs(angleDiff) < fireTol) {
-      if (this.bangbangId && this.skillCooldown <= 0 && Math.random() < 0.25) {
+      if (this.bangbangId && this.mana >= this.maxMana && Math.random() < 0.25) {
         this.triggerBangBangSkill();
       } else if (this.reloadTimer <= 0) {
         this.shoot();
@@ -1336,6 +1343,15 @@ class Tank {
       }
     }
 
+    // Thanh Mana cho người chơi trong chế độ BangBang
+    if (!this.isEnemy && this.bangbangId) {
+      const mBarW = 30;
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-mBarW / 2 - 1, -this.radius - 6.5, mBarW + 2, 4.5);
+      ctx.fillStyle = this.mana >= this.maxMana ? '#facc15' : '#38bdf8';
+      ctx.fillRect(-mBarW / 2, -this.radius - 5.5, mBarW * (this.mana / this.maxMana), 2.5);
+    }
+
     if (this.hasFlag) {
       ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🚩', 0, -this.radius - 16);
     }
@@ -1462,6 +1478,9 @@ class Bullet {
       for (const t of [Game.player, ...Game.enemies]) {
         if (!t || !t.alive || t === this.owner) continue;
         if (Math.hypot(this.x - t.x, this.y - t.y) < t.radius + this.radius) {
+          if (this.owner && this.owner.bangbangId) {
+            this.owner.mana = Math.min(this.owner.maxMana, this.owner.mana + (t.hp <= 1 ? 35 : 20));
+          }
           this.onImpactEffects(t);
           damageTank(t);
           return false;
@@ -1966,13 +1985,20 @@ function gameLoop(time) {
       if (Game.keys.fire) p.shoot();
       p.update(walls, Game.crates);
 
-      // Cập nhật hiển thị hồi chiêu nút phụ
+      // Cập nhật hiển thị hồi chiêu / tích Mana nút phụ
       const cdEl = document.getElementById('secondaryCdOverlay');
-      if (cdEl) {
-        const pct = p.bangbangId
-          ? (p.skillCooldown / p.skillMaxCooldown) * 100
-          : (p.dashCooldown / p.dashMaxCooldown) * 100;
-        cdEl.style.height = `${Math.max(0, Math.min(100, pct))}%`;
+      const secBtn = document.getElementById('touchSecondaryBtn');
+      if (cdEl && secBtn) {
+        if (p.bangbangId) {
+          const missingPct = ((p.maxMana - p.mana) / p.maxMana) * 100;
+          cdEl.style.height = `${Math.max(0, Math.min(100, missingPct))}%`;
+          if (p.mana >= p.maxMana) secBtn.classList.add('mana-ready');
+          else secBtn.classList.remove('mana-ready');
+        } else {
+          const pct = (p.dashCooldown / p.dashMaxCooldown) * 100;
+          cdEl.style.height = `${Math.max(0, Math.min(100, pct))}%`;
+          secBtn.classList.remove('mana-ready');
+        }
       }
     }
 
