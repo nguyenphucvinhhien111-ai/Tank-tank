@@ -194,6 +194,22 @@ const BANGBANG_TANKS = {
   ghostrider: {
     id: 'ghostrider', name: 'Ghost Rider', skillName: 'Vòng Lửa',
     hp: 2, speedMul: 1.1, shotStyle: 'hellfire', shotColor: '#fb923c', speed: 5.7
+  },
+  quancong: {
+    id: 'quancong', name: 'Quan Công', skillName: 'Thanh Long Trảm',
+    hp: 2, speedMul: 1.02, shotStyle: 'glaive', shotColor: '#22c55e', speed: 5.8
+  },
+  phoenix: {
+    id: 'phoenix', name: 'Phượng Hoàng', skillName: 'Lửa Tái Sinh',
+    hp: 2, speedMul: 1.12, shotStyle: 'phoenix_fire', shotColor: '#f97316', speed: 5.8
+  },
+  optimus: {
+    id: 'optimus', name: 'Optimus', skillName: 'Ion Cannon',
+    hp: 3, speedMul: 0.94, shotStyle: 'ion_blaster', shotColor: '#38bdf8', speed: 5.9
+  },
+  trieuvan: {
+    id: 'trieuvan', name: 'Triệu Vân', skillName: 'Long Thương',
+    hp: 2, speedMul: 1.16, shotStyle: 'spear', shotColor: '#e0f2fe', speed: 6.3
   }
 };
 
@@ -718,6 +734,69 @@ function drawBangBangModel(ctx, modelId, w = 36, h = 28, barrelLen = 24) {
     ctx.fillStyle = '#f97316';
     ctx.beginPath(); ctx.arc(2, -3.5, 2.4, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(2, 3.5, 2.4, 0, Math.PI * 2); ctx.fill();
+
+  } else if (modelId === 'quancong') {
+    drawTracks('#14532d', '#facc15');
+    // Thanh Long Yển Nguyệt Đao bên hông xe!
+    ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+    ctx.fillRect(-hw, hh + 1, w + 10, 3);
+    ctx.beginPath(); ctx.moveTo(hw + 8, hh + 2); ctx.quadraticCurveTo(hw + 18, hh + 6, hw + 10, hh + 11); ctx.lineTo(hw + 4, hh + 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Giáp xanh lục bảo viền vàng
+    ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.roundRect(-hw + 3, -hh + 4, w - 6, h - 8, 5); ctx.fill(); ctx.stroke();
+    // Nòng xanh vàng
+    ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(0, -4.5, barrelLen, 9, 3); ctx.fill(); ctx.stroke();
+    // Mũ mão Quan Công xanh + râu đen dài
+    ctx.beginPath(); ctx.arc(-2, 0, 10.5, 0, Math.PI * 2); ctx.fillStyle = '#166534'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(4, -4, 6, 8);
+
+  } else if (modelId === 'phoenix') {
+    // Đôi cánh phượng hoàng lửa xòe hai bên!
+    ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(-6, -hh); ctx.lineTo(-16, -hh - 12); ctx.lineTo(6, -hh - 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-6, hh); ctx.lineTo(-16, hh + 12); ctx.lineTo(6, hh + 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    drawTracks('#7c2d12', '#facc15');
+    // Thân đỏ cam rực lửa
+    ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.roundRect(-hw + 3, -hh + 4, w - 6, h - 8, 6); ctx.fill(); ctx.stroke();
+    // Nòng vàng lửa
+    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(0, -4, barrelLen, 8, 3); ctx.fill(); ctx.stroke();
+    // Mào phượng hoàng vàng trên tháp pháo
+    ctx.beginPath(); ctx.arc(-2, 0, 10.5, 0, Math.PI * 2); ctx.fillStyle = '#dc2626'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-14, -6); ctx.lineTo(-10, 0); ctx.lineTo(-14, 6); ctx.closePath(); ctx.fill();
+
+  } else if (modelId === 'optimus') {
+    drawTracks('#1e293b', '#94a3b8');
+    // Hai ống khói bạc đầu xe tải hai bên!
+    ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+    ctx.fillRect(-hw + 2, -hh - 2, 12, 4); ctx.strokeRect(-hw + 2, -hh - 2, 12, 4);
+    ctx.fillRect(-hw + 2, hh - 2, 12, 4); ctx.strokeRect(-hw + 2, hh - 2, 12, 4);
+    // Thân Đỏ - Xanh dương Optimus Prime
+    ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-hw + 2, -hh + 4, w - 4, h - 8, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#dc2626'; ctx.fillRect(0, -hh + 5, hw - 3, h - 10);
+    // Súng Ion Blaster
+    ctx.fillStyle = '#475569'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(0, -5, barrelLen, 10, 2); ctx.fill(); ctx.stroke();
+    // Đầu chiến binh xanh bạc
+    ctx.beginPath(); ctx.arc(-2, 0, 11, 0, Math.PI * 2); ctx.fillStyle = '#1d4ed8'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-2, -6, 6, 12);
+
+  } else if (modelId === 'trieuvan') {
+    drawTracks('#334155', '#38bdf8');
+    // Thân giáp bạc viền xanh dương
+    ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-hw + 3, -hh + 4, w - 6, h - 8, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0ea5e9'; ctx.fillRect(-hw + 5, -3, w - 10, 6);
+    // Mũi Thương Long Đởm bạc dài nhọn!
+    ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, -3.5); ctx.lineTo(barrelLen - 4, -3.5); ctx.lineTo(barrelLen + 6, 0); ctx.lineTo(barrelLen - 4, 3.5); ctx.lineTo(0, 3.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Mũ giáp bạc lông trắng
+    ctx.beginPath(); ctx.arc(-2, 0, 10.5, 0, Math.PI * 2); ctx.fillStyle = '#0ea5e9'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-5, 0, 4, 0, Math.PI * 2); ctx.fill();
   }
 }
 
@@ -910,6 +989,22 @@ class Tank {
       this.turboTimer = 220;
       for (let i = 0; i < 6; i++) {
         Game.bullets.push(new Bullet(this.x, this.y, this.angle + (i * Math.PI) / 3, this, 5.8, 'hellfire'));
+      }
+    } else if (this.bangbangId === 'quancong') {
+      for (let i = -1; i <= 1; i++) {
+        Game.bullets.push(new Bullet(bx, by, this.angle + i * 0.22, this, 6.2, 'glaive_wave'));
+      }
+    } else if (this.bangbangId === 'phoenix') {
+      this.hasShield = true;
+      for (let i = 0; i < 6; i++) {
+        Game.bullets.push(new Bullet(this.x, this.y, this.angle + (i * Math.PI) / 3, this, 5.8, 'phoenix_fire'));
+      }
+    } else if (this.bangbangId === 'optimus') {
+      Game.lasers.push(new LaserBeam(bx, by, this.angle, this, '#0ea5e9'));
+    } else if (this.bangbangId === 'trieuvan') {
+      this.dashTimer = 14;
+      for (let i = -1; i <= 1; i++) {
+        Game.bullets.push(new Bullet(bx, by, this.angle + i * 0.1, this, 6.8, 'spear'));
       }
     }
   }
@@ -1302,8 +1397,12 @@ class Bullet {
     } else if (this.style === 'mammoth_mega') {
       createExplosion(this.x, this.y, 28, ['#93c5fd', '#e0f2fe', '#38bdf8']);
       Game.screenShake = Math.max(Game.screenShake, 9);
-    } else if (this.style === 'hellfire') {
-      createExplosion(this.x, this.y, 14, ['#f97316', '#facc15', '#18181b']);
+    } else if (this.style === 'hellfire' || this.style === 'phoenix_fire') {
+      createExplosion(this.x, this.y, 14, ['#f97316', '#facc15', '#ef4444']);
+    } else if (this.style === 'glaive' || this.style === 'glaive_wave') {
+      createExplosion(this.x, this.y, 14, ['#22c55e', '#86efac', '#facc15']);
+    } else if (this.style === 'ion_blaster' || this.style === 'spear') {
+      createExplosion(this.x, this.y, 13, ['#38bdf8', '#e0f2fe', '#ffffff']);
     } else if (this.style === 'beam' || this.style === 'beam_wave') {
       createExplosion(this.x, this.y, 12, ['#f472b6', '#ffffff']);
     } else {
@@ -1406,9 +1505,22 @@ class Bullet {
     } else if (this.style === 'heavy_ice' || this.style === 'mammoth_mega') {
       ctx.fillStyle = '#93c5fd'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(0, 0, this.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    } else if (this.style === 'hellfire') {
-      ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+    } else if (this.style === 'hellfire' || this.style === 'phoenix_fire') {
+      ctx.fillStyle = this.style === 'phoenix_fire' ? '#ef4444' : '#f97316';
+      ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (this.style === 'glaive' || this.style === 'glaive_wave') {
+      ctx.rotate(this.angle);
+      ctx.beginPath(); ctx.arc(0, 0, this.style === 'glaive_wave' ? 11 : 7, -1.1, 1.1);
+      ctx.strokeStyle = '#22c55e'; ctx.lineWidth = this.style === 'glaive_wave' ? 5 : 3.5; ctx.stroke();
+    } else if (this.style === 'ion_blaster') {
+      ctx.rotate(this.angle);
+      ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-7, -3.5, 14, 7, 3); ctx.fill(); ctx.stroke();
+    } else if (this.style === 'spear') {
+      ctx.rotate(this.angle);
+      ctx.fillStyle = '#e0f2fe'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-8, -3); ctx.lineTo(10, 0); ctx.lineTo(-8, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
     } else {
       ctx.beginPath(); ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
       ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
