@@ -258,13 +258,13 @@ function playSound(type) {
       gain.gain.setValueAtTime(0.35, now);
       gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
       osc.start(); osc.stop(now + 0.2);
-    } else if (type === 'bounce') {
-      osc.type = Game.selectedMap.theme === 'steel' ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(Game.selectedMap.theme === 'steel' ? 920 : 720, now);
-      osc.frequency.exponentialRampToValueAtTime(360, now + 0.045);
-      gain.gain.setValueAtTime(0.11, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.045);
-      osc.start(); osc.stop(now + 0.045);
+    } else if (type === 'bounce' || type === 'impact') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(45, now + 0.08);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+      osc.start(); osc.stop(now + 0.08);
     } else if (type === 'explode') {
       osc.type = 'square';
       osc.frequency.setValueAtTime(150, now);
@@ -1376,49 +1376,45 @@ class Bullet {
     this.vy = Math.sin(angle) * speed;
     this.radius = 4.5;
     this.owner = owner;
-    this.bounces = 5;
     this.life = 340;
-    this.safeFrames = 5; // Tránh tự bắn dính chính xe vừa bắn ở frame đầu
   }
 
   update(walls, crates) {
     this.life--;
-    if (this.safeFrames > 0) this.safeFrames--;
     if (this.life <= 0) return false;
 
-    this.x += this.vx;
-    this.y += this.vy;
+    // Di chuyển 2 bước nhỏ mỗi frame để không bao giờ xuyên tường
+    const steps = 2;
+    for (let s = 0; s < steps; s++) {
+      this.x += this.vx / steps;
+      this.y += this.vy / steps;
 
-    // Kiểm tra bắn trúng thùng gỗ / TNT
-    for (const c of crates) {
-      if (c.hp > 0 && circleIntersectsRect(this.x, this.y, this.radius, { x: c.x - c.size / 2, y: c.y - c.size / 2, w: c.size, h: c.size })) {
-        c.takeDamage();
+      // 1. Trúng thùng gỗ / TNT -> nổ ngay lập tức
+      for (const c of crates) {
+        if (c.hp > 0 && circleIntersectsRect(this.x, this.y, this.radius, { x: c.x - c.size / 2, y: c.y - c.size / 2, w: c.size, h: c.size })) {
+          createExplosion(this.x, this.y, 12);
+          c.takeDamage();
+          return false;
+        }
+      }
+
+      // 2. Trúng tường thành -> nổ ngay lập tức, KHÔNG dội tường văng lại
+      for (const w of walls) {
+        if (circleIntersectsRect(this.x, this.y, this.radius, w)) {
+          createExplosion(this.x, this.y, 12);
+          playSound('impact');
+          Game.screenShake = Math.max(Game.screenShake, 2.5);
+          return false;
+        }
+      }
+
+      // 3. Trúng xe tăng -> nổ & gây sát thương ngay
+      if (!checkHitTank(this.x, this.y, this.radius, this.owner)) {
         return false;
       }
     }
 
-    // Nảy tường
-    for (const w of walls) {
-      if (this.x + this.radius > w.x && this.x - this.radius < w.x + w.w &&
-          this.y + this.radius > w.y && this.y - this.radius < w.y + w.h) {
-        const oL = Math.abs(this.x + this.radius - w.x);
-        const oR = Math.abs(w.x + w.w - (this.x - this.radius));
-        const oT = Math.abs(this.y + this.radius - w.y);
-        const oB = Math.abs(w.y + w.h - (this.y - this.radius));
-        const minO = Math.min(oL, oR, oT, oB);
-
-        if (minO === oL || minO === oR) this.vx = -this.vx;
-        else this.vy = -this.vy;
-
-        this.bounces--;
-        playSound('bounce');
-        createSparks(this.x, this.y, 4);
-        if (this.bounces <= 0) return false;
-        break;
-      }
-    }
-
-    return checkHitTank(this.x, this.y, this.radius, this.safeFrames > 0 ? this.owner : null);
+    return true;
   }
 
   draw(ctx) {
